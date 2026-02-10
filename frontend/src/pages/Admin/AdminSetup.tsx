@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../../components/Layout/Layout';
 import Button from '../../components/UI/Button';
-import Loader from '../../components/UI/Loader';
 import { useAuth } from '../../hooks/useAuth';
 import { useLang } from '../../context/LangContext';
 import api from '../../api/axios';
@@ -12,25 +11,21 @@ const AdminSetup: React.FC = () => {
   const { user } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [adminExists, setAdminExists] = useState(false);
+  const [password, setPassword] = useState('');
   const [processing, setProcessing] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    api.get('/admin/setup/status').then(res => {
-      setAdminExists(res.data.adminExists);
-    }).catch(() => {}).finally(() => setLoading(false));
-  }, []);
-
   const handleSetup = async () => {
+    if (!password) {
+      setError(t('admin.setup.enterPassword'));
+      return;
+    }
     setProcessing(true);
     setError('');
     try {
-      await api.post('/admin/setup');
+      await api.post('/admin/setup', { password });
       setSuccess(true);
-      // Refresh user data so role updates
       const res = await api.get('/users/me');
       const fresh = {
         id: res.data.id,
@@ -52,9 +47,6 @@ const AdminSetup: React.FC = () => {
     }
   };
 
-  if (loading) return <Layout title={t('admin.setup.title')}><Loader /></Layout>;
-
-  // Already admin — redirect
   if (user?.role === 'admin') {
     return (
       <Layout title={t('admin.setup.title')}>
@@ -70,23 +62,6 @@ const AdminSetup: React.FC = () => {
     );
   }
 
-  // Admin already exists in system
-  if (adminExists) {
-    return (
-      <Layout title={t('admin.setup.title')}>
-        <div className="admin-setup-container">
-          <div className="admin-setup-card">
-            <div className="admin-setup-icon">🔒</div>
-            <h2>{t('admin.setup.taken')}</h2>
-            <p className="admin-setup-desc">{t('admin.setup.takenDesc')}</p>
-            <Button variant="secondary" onClick={() => navigate('/dashboard')} fullWidth>{t('admin.setup.backHome')}</Button>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
-
-  // Success state
   if (success) {
     return (
       <Layout title={t('admin.setup.title')}>
@@ -105,17 +80,26 @@ const AdminSetup: React.FC = () => {
     <Layout title={t('admin.setup.title')}>
       <div className="admin-setup-container">
         <div className="admin-setup-card">
-          <div className="admin-setup-icon">⚙️</div>
+          <div className="admin-setup-icon">🔐</div>
           <h2>{t('admin.setup.title')}</h2>
           <p className="admin-setup-desc">{t('admin.setup.desc')}</p>
-          <div className="admin-setup-info">
-            <p><strong>{t('admin.setup.whoLabel')}:</strong> {user?.email}</p>
-            <p><strong>{t('admin.setup.whatLabel')}:</strong> {t('admin.setup.whatValue')}</p>
+          <div className="modal-form">
+            <div className="select-group">
+              <label className="select-label">{t('admin.setup.passwordLabel')}</label>
+              <input
+                type="password"
+                className="select-field"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder={t('admin.setup.passwordPlaceholder')}
+                onKeyDown={e => e.key === 'Enter' && handleSetup()}
+              />
+            </div>
+            {error && <div className="transfer-error">{error}</div>}
+            <Button onClick={handleSetup} fullWidth disabled={processing}>
+              {processing ? t('tr.processing') : t('admin.setup.confirm')}
+            </Button>
           </div>
-          {error && <div className="transfer-error">{error}</div>}
-          <Button onClick={handleSetup} fullWidth disabled={processing}>
-            {processing ? t('tr.processing') : t('admin.setup.confirm')}
-          </Button>
         </div>
       </div>
     </Layout>

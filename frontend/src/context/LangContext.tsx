@@ -283,19 +283,16 @@ const translations = {
   'admin.createdAt': { ru: 'Дата регистрации', en: 'Created At' },
   'admin.user': { ru: 'Пользователь', en: 'User' },
   'admin.setup.title': { ru: 'Настройка администратора', en: 'Admin Setup' },
-  'admin.setup.desc': { ru: 'В системе пока нет администратора. Вы можете стать первым администратором и получить доступ к панели управления.', en: 'There is no admin in the system yet. You can become the first administrator and get access to the control panel.' },
+  'admin.setup.desc': { ru: 'Для получения прав администратора введите секретный пароль.', en: 'Enter the secret password to get administrator privileges.' },
   'admin.setup.confirm': { ru: 'Стать администратором', en: 'Become Administrator' },
   'admin.setup.success': { ru: 'Вы стали администратором!', en: 'You are now an administrator!' },
   'admin.setup.successDesc': { ru: 'Перенаправляем в панель управления...', en: 'Redirecting to admin panel...' },
-  'admin.setup.taken': { ru: 'Администратор уже назначен', en: 'Admin already assigned' },
-  'admin.setup.takenDesc': { ru: 'В системе уже есть администратор. Обратитесь к нему для получения прав.', en: 'The system already has an administrator. Contact them to get admin rights.' },
   'admin.setup.alreadyAdmin': { ru: 'Вы уже администратор', en: 'You are already an admin' },
   'admin.setup.alreadyAdminDesc': { ru: 'У вас уже есть права администратора.', en: 'You already have admin privileges.' },
   'admin.setup.goToPanel': { ru: 'Перейти в панель управления', en: 'Go to Admin Panel' },
-  'admin.setup.backHome': { ru: 'На главную', en: 'Back to Dashboard' },
-  'admin.setup.whoLabel': { ru: 'Пользователь', en: 'User' },
-  'admin.setup.whatLabel': { ru: 'Действие', en: 'Action' },
-  'admin.setup.whatValue': { ru: 'Назначение роли администратора', en: 'Assign administrator role' },
+  'admin.setup.passwordLabel': { ru: 'Секретный пароль', en: 'Secret password' },
+  'admin.setup.passwordPlaceholder': { ru: 'Введите пароль...', en: 'Enter password...' },
+  'admin.setup.enterPassword': { ru: 'Введите пароль', en: 'Enter password' },
 } as const;
 
 type TranslationKey = keyof typeof translations;
