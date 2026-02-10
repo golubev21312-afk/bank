@@ -64,7 +64,7 @@ router.post('/login', async (req: Request, res: Response, next) => {
       throw new AppError(400, 'Email and password required');
     }
 
-    const result = await pool.query('SELECT id, email, password_hash, first_name, last_name, role FROM users WHERE email = $1', [email]);
+    const result = await pool.query('SELECT id, email, password_hash, first_name, last_name, role, is_blocked FROM users WHERE email = $1', [email]);
     if (result.rows.length === 0) {
       throw new AppError(401, 'Invalid email or password');
     }
@@ -73,6 +73,10 @@ router.post('/login', async (req: Request, res: Response, next) => {
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) {
       throw new AppError(401, 'Invalid email or password');
+    }
+
+    if (user.is_blocked) {
+      throw new AppError(403, 'Account is blocked');
     }
 
     const role = user.role || 'user';

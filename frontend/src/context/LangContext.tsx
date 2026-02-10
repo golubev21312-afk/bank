@@ -14,6 +14,7 @@ const translations = {
   'auth.has_account': { ru: 'Уже есть аккаунт?', en: 'Already have an account?' },
   'auth.error': { ru: 'Ошибка входа', en: 'Login failed' },
   'auth.reg_error': { ru: 'Ошибка регистрации', en: 'Registration failed' },
+  'auth.blocked': { ru: 'Ваш аккаунт заблокирован. Обратитесь к администратору.', en: 'Your account has been blocked. Contact the administrator.' },
 
   // Fields
   'field.email': { ru: 'Электронная почта', en: 'Email' },

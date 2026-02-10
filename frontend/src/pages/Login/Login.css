@@ -134,3 +134,34 @@
   color: var(--text-white);
   border-color: var(--primary);
 }
+
+.login-blocked {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #fff5f5, #ffe0e0);
+  border: 1px solid #f5c6cb;
+  border-radius: var(--radius-md, 12px);
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  animation: slideInField 0.4s ease-out;
+  box-shadow: 0 2px 12px rgba(220, 53, 69, 0.12);
+}
+
+.login-blocked-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: rgba(220, 53, 69, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-blocked-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #991b1b;
+  line-height: 1.5;
+}
