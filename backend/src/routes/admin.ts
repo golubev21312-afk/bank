@@ -4,6 +4,31 @@ import { AuthRequest, authMiddleware, adminMiddleware } from '../middleware/auth
 import { AppError } from '../middleware/errorHandler';
 
 const router = Router();
+
+// POST /setup — become first admin (only works when no admins exist)
+router.post('/setup', authMiddleware, async (req: AuthRequest, res: Response, next) => {
+  try {
+    const existing = await pool.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
+    if (existing.rows.length > 0) {
+      throw new AppError(400, 'Admin already exists');
+    }
+    await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [req.userId]);
+    res.json({ message: 'You are now admin' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /setup/status — check if admin exists (no auth needed for page to render)
+router.get('/setup/status', authMiddleware, async (req: AuthRequest, res: Response, next) => {
+  try {
+    const existing = await pool.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
+    res.json({ adminExists: existing.rows.length > 0 });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.use(authMiddleware);
 router.use(adminMiddleware);
 

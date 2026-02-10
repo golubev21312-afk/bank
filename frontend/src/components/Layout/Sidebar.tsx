@@ -26,7 +26,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { path: '/transactions', label: t('nav.transactions'), icon: '📋' },
     { path: '/cards', label: t('nav.cards'), icon: '🪪' },
     { path: '/profile', label: t('nav.profile'), icon: '👤' },
-    ...(user?.role === 'admin' ? [{ path: '/admin', label: t('nav.admin'), icon: '⚙️' }] : []),
+    ...(user?.role === 'admin'
+      ? [{ path: '/admin', label: t('nav.admin'), icon: '⚙️' }]
+      : [{ path: '/admin-setup', label: t('admin.setup.title'), icon: '⚙️' }]),
   ];
 
   const handleLogout = () => {

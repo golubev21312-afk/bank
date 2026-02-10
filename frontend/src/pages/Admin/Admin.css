@@ -232,6 +232,50 @@
   font-size: 18px;
 }
 
+.admin-setup-container {
+  display: flex;
+  justify-content: center;
+  padding-top: 40px;
+}
+
+.admin-setup-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 40px;
+  box-shadow: var(--shadow-sm);
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+}
+
+.admin-setup-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.admin-setup-card h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.admin-setup-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.admin-setup-info {
+  background: var(--bg-secondary, #f8f9fa);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-bottom: 24px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
 @media (max-width: 768px) {
   .admin-stats-grid {
     grid-template-columns: 1fr 1fr;
