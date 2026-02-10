@@ -137,64 +137,67 @@ export async function initDatabase() {
         from_currency VARCHAR(3) NOT NULL,
         to_currency VARCHAR(3) NOT NULL,
         rate DECIMAL(15,6) NOT NULL,
-        updated_at TIMESTAMP DEFAULT NOW()
+        updated_at TIMESTAMP DEFAULT NOW(),
+        UNIQUE(from_currency, to_currency)
       );
     `);
 
-    // Seed exchange rates
-    const ratesExist = await client.query('SELECT COUNT(*) FROM exchange_rates');
-    if (parseInt(ratesExist.rows[0].count) === 0) {
-      await client.query(`
-        INSERT INTO exchange_rates (from_currency, to_currency, rate) VALUES
-          ('USD', 'RUB', 92.50),
-          ('EUR', 'RUB', 100.20),
-          ('GBP', 'RUB', 116.80),
-          ('CNY', 'RUB', 12.75),
-          ('RUB', 'USD', 0.010811),
-          ('RUB', 'EUR', 0.009980),
-          ('RUB', 'GBP', 0.008562),
-          ('RUB', 'CNY', 0.078431),
-          ('USD', 'EUR', 0.9231),
-          ('EUR', 'USD', 1.0832),
-          ('USD', 'GBP', 0.7920),
-          ('GBP', 'USD', 1.2627),
-          ('USD', 'CNY', 7.2549),
-          ('CNY', 'USD', 0.1378),
-          ('EUR', 'GBP', 0.8579),
-          ('GBP', 'EUR', 1.1657),
-          ('EUR', 'CNY', 7.8588),
-          ('CNY', 'EUR', 0.1273),
-          ('GBP', 'CNY', 9.1608),
-          ('CNY', 'GBP', 0.1092)
-      `);
-    }
+    // Add unique constraint for existing DBs (safe if already exists)
+    await client.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS exchange_rates_pair_idx
+      ON exchange_rates (from_currency, to_currency)
+    `);
 
-    // Seed stocks
-    const stocksExist = await client.query('SELECT COUNT(*) FROM stocks');
-    if (parseInt(stocksExist.rows[0].count) === 0) {
-      await client.query(`
-        INSERT INTO stocks (symbol, name, price, change_percent, currency) VALUES
-          ('SBER', 'Сбербанк', 295.50, 1.25, 'RUB'),
-          ('GAZP', 'Газпром', 163.80, -0.45, 'RUB'),
-          ('LKOH', 'ЛУКОЙЛ', 7250.00, 0.80, 'RUB'),
-          ('YAND', 'Яндекс', 3890.00, 2.10, 'RUB'),
-          ('ROSN', 'Роснефть', 580.20, -0.30, 'RUB'),
-          ('GMKN', 'Норникель', 15600.00, 0.55, 'RUB'),
-          ('MTSS', 'МТС', 280.40, -1.20, 'RUB'),
-          ('AAPL', 'Apple Inc.', 178.50, 1.80, 'USD'),
-          ('GOOGL', 'Alphabet Inc.', 141.20, 0.95, 'USD'),
-          ('MSFT', 'Microsoft Corp.', 378.90, 1.45, 'USD'),
-          ('SHEL', 'Shell plc', 27.45, 0.65, 'GBP'),
-          ('HSBA', 'HSBC Holdings', 6.82, -0.35, 'GBP'),
-          ('BP', 'BP plc', 4.95, 0.40, 'GBP'),
-          ('SAP', 'SAP SE', 192.30, 1.10, 'EUR'),
-          ('SIE', 'Siemens AG', 178.60, -0.25, 'EUR'),
-          ('AIR', 'Airbus SE', 145.80, 0.70, 'EUR'),
-          ('BABA', 'Alibaba Group', 85.40, 2.30, 'CNY'),
-          ('JD', 'JD.com Inc.', 128.50, -1.15, 'CNY'),
-          ('BIDU', 'Baidu Inc.', 102.70, 0.90, 'CNY')
-      `);
-    }
+    // Seed exchange rates (ON CONFLICT — safe to re-run on existing DB)
+    await client.query(`
+      INSERT INTO exchange_rates (from_currency, to_currency, rate) VALUES
+        ('USD', 'RUB', 92.50),
+        ('EUR', 'RUB', 100.20),
+        ('GBP', 'RUB', 116.80),
+        ('CNY', 'RUB', 12.75),
+        ('RUB', 'USD', 0.010811),
+        ('RUB', 'EUR', 0.009980),
+        ('RUB', 'GBP', 0.008562),
+        ('RUB', 'CNY', 0.078431),
+        ('USD', 'EUR', 0.9231),
+        ('EUR', 'USD', 1.0832),
+        ('USD', 'GBP', 0.7920),
+        ('GBP', 'USD', 1.2627),
+        ('USD', 'CNY', 7.2549),
+        ('CNY', 'USD', 0.1378),
+        ('EUR', 'GBP', 0.8579),
+        ('GBP', 'EUR', 1.1657),
+        ('EUR', 'CNY', 7.8588),
+        ('CNY', 'EUR', 0.1273),
+        ('GBP', 'CNY', 9.1608),
+        ('CNY', 'GBP', 0.1092)
+      ON CONFLICT (from_currency, to_currency) DO NOTHING
+    `);
+
+    // Seed stocks (ON CONFLICT — safe to re-run on existing DB)
+    await client.query(`
+      INSERT INTO stocks (symbol, name, price, change_percent, currency) VALUES
+        ('SBER', 'Сбербанк', 295.50, 1.25, 'RUB'),
+        ('GAZP', 'Газпром', 163.80, -0.45, 'RUB'),
+        ('LKOH', 'ЛУКОЙЛ', 7250.00, 0.80, 'RUB'),
+        ('YAND', 'Яндекс', 3890.00, 2.10, 'RUB'),
+        ('ROSN', 'Роснефть', 580.20, -0.30, 'RUB'),
+        ('GMKN', 'Норникель', 15600.00, 0.55, 'RUB'),
+        ('MTSS', 'МТС', 280.40, -1.20, 'RUB'),
+        ('AAPL', 'Apple Inc.', 178.50, 1.80, 'USD'),
+        ('GOOGL', 'Alphabet Inc.', 141.20, 0.95, 'USD'),
+        ('MSFT', 'Microsoft Corp.', 378.90, 1.45, 'USD'),
+        ('SHEL', 'Shell plc', 27.45, 0.65, 'GBP'),
+        ('HSBA', 'HSBC Holdings', 6.82, -0.35, 'GBP'),
+        ('BP', 'BP plc', 4.95, 0.40, 'GBP'),
+        ('SAP', 'SAP SE', 192.30, 1.10, 'EUR'),
+        ('SIE', 'Siemens AG', 178.60, -0.25, 'EUR'),
+        ('AIR', 'Airbus SE', 145.80, 0.70, 'EUR'),
+        ('BABA', 'Alibaba Group', 85.40, 2.30, 'CNY'),
+        ('JD', 'JD.com Inc.', 128.50, -1.15, 'CNY'),
+        ('BIDU', 'Baidu Inc.', 102.70, 0.90, 'CNY')
+      ON CONFLICT (symbol) DO NOTHING
+    `);
 
     console.log('Database tables initialized');
   } finally {

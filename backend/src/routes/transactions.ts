@@ -289,8 +289,14 @@ async function getExchangeRate(client: any, fromCurrency: string, toCurrency: st
     'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
     [fromCurrency, toCurrency]
   );
-  if (rate.rows.length === 0) throw new AppError(400, `Exchange rate not found: ${fromCurrency} → ${toCurrency}`);
-  return parseFloat(rate.rows[0].rate);
+  if (rate.rows.length > 0) return parseFloat(rate.rows[0].rate);
+  // Try reverse rate
+  const reverse = await client.query(
+    'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
+    [toCurrency, fromCurrency]
+  );
+  if (reverse.rows.length > 0) return 1 / parseFloat(reverse.rows[0].rate);
+  throw new AppError(400, `Exchange rate not found: ${fromCurrency} → ${toCurrency}`);
 }
 
 async function verifyAccountOwner(accountId: number, userId: number) {

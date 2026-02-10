@@ -46,12 +46,21 @@ router.post('/', async (req: AuthRequest, res: Response, next) => {
     let deductAmount = payAmount;
     let rateInfo = '';
     if (accountCurrency !== 'RUB') {
-      const rateResult = await client.query(
+      let rate: number;
+      const direct = await client.query(
         'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
         ['RUB', accountCurrency]
       );
-      if (rateResult.rows.length === 0) throw new AppError(400, `Exchange rate not found: RUB → ${accountCurrency}`);
-      const rate = parseFloat(rateResult.rows[0].rate);
+      if (direct.rows.length > 0) {
+        rate = parseFloat(direct.rows[0].rate);
+      } else {
+        const reverse = await client.query(
+          'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
+          [accountCurrency, 'RUB']
+        );
+        if (reverse.rows.length === 0) throw new AppError(400, `Exchange rate not found: RUB → ${accountCurrency}`);
+        rate = 1 / parseFloat(reverse.rows[0].rate);
+      }
       deductAmount = Math.round(payAmount * rate * 100) / 100;
       rateInfo = ` (${payAmount} RUB → ${deductAmount} ${accountCurrency})`;
     }

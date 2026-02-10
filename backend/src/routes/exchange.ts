@@ -50,13 +50,21 @@ router.post('/exchange', async (req: AuthRequest, res: Response, next) => {
 
     if (fromCurrency === toCurrency) throw new AppError(400, 'Same currency exchange not allowed');
 
-    const rate = await client.query(
+    let exchangeRate: number;
+    const direct = await client.query(
       'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
       [fromCurrency, toCurrency]
     );
-    if (rate.rows.length === 0) throw new AppError(400, 'Exchange rate not found');
-
-    const exchangeRate = parseFloat(rate.rows[0].rate);
+    if (direct.rows.length > 0) {
+      exchangeRate = parseFloat(direct.rows[0].rate);
+    } else {
+      const reverse = await client.query(
+        'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
+        [toCurrency, fromCurrency]
+      );
+      if (reverse.rows.length === 0) throw new AppError(400, 'Exchange rate not found');
+      exchangeRate = 1 / parseFloat(reverse.rows[0].rate);
+    }
     const fromAmount = parseFloat(amount);
     const toAmount = fromAmount * exchangeRate;
 

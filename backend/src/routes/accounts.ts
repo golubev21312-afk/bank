@@ -95,14 +95,25 @@ router.put('/:id/close', async (req: AuthRequest, res: Response, next) => {
       let receiveAmount = balance;
       let rateInfo = '';
       if (fromCurrency !== toCurrency) {
-        const rateResult = await client.query(
+        // Try direct rate
+        let rateResult = await client.query(
           'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
           [fromCurrency, toCurrency]
         );
-        if (rateResult.rows.length === 0) throw new AppError(400, `Exchange rate not found: ${fromCurrency} → ${toCurrency}`);
-        const rate = parseFloat(rateResult.rows[0].rate);
+        let rate: number;
+        if (rateResult.rows.length > 0) {
+          rate = parseFloat(rateResult.rows[0].rate);
+        } else {
+          // Try reverse rate
+          const reverseResult = await client.query(
+            'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
+            [toCurrency, fromCurrency]
+          );
+          if (reverseResult.rows.length === 0) throw new AppError(400, `Exchange rate not found: ${fromCurrency} → ${toCurrency}`);
+          rate = 1 / parseFloat(reverseResult.rows[0].rate);
+        }
         receiveAmount = Math.round(balance * rate * 100) / 100;
-        rateInfo = ` (${fromCurrency}→${toCurrency} @${rate})`;
+        rateInfo = ` (${fromCurrency}→${toCurrency} @${rate.toFixed(6)})`;
       }
 
       const newTargetBalance = parseFloat(targetAcc.rows[0].balance) + receiveAmount;

@@ -85,12 +85,7 @@ router.post('/buy', async (req: AuthRequest, res: Response, next) => {
     let deductAmount = totalCost;
     let rate: number | null = null;
     if (stockCurrency !== accountCurrency) {
-      const rateResult = await client.query(
-        'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
-        [stockCurrency, accountCurrency]
-      );
-      if (rateResult.rows.length === 0) throw new AppError(400, `Exchange rate not found: ${stockCurrency} → ${accountCurrency}`);
-      rate = parseFloat(rateResult.rows[0].rate);
+      rate = await getRate(client, stockCurrency, accountCurrency);
       deductAmount = Math.round(totalCost * rate * 100) / 100;
     }
 
@@ -179,12 +174,7 @@ router.post('/sell', async (req: AuthRequest, res: Response, next) => {
     let creditAmount = totalProceeds;
     let sellRate: number | null = null;
     if (stockCurrency !== accountCurrency) {
-      const rateResult = await client.query(
-        'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
-        [stockCurrency, accountCurrency]
-      );
-      if (rateResult.rows.length === 0) throw new AppError(400, `Exchange rate not found: ${stockCurrency} → ${accountCurrency}`);
-      sellRate = parseFloat(rateResult.rows[0].rate);
+      sellRate = await getRate(client, stockCurrency, accountCurrency);
       creditAmount = Math.round(totalProceeds * sellRate * 100) / 100;
     }
 
@@ -220,6 +210,20 @@ router.post('/sell', async (req: AuthRequest, res: Response, next) => {
     client.release();
   }
 });
+
+async function getRate(client: any, from: string, to: string): Promise<number> {
+  const direct = await client.query(
+    'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
+    [from, to]
+  );
+  if (direct.rows.length > 0) return parseFloat(direct.rows[0].rate);
+  const reverse = await client.query(
+    'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
+    [to, from]
+  );
+  if (reverse.rows.length > 0) return 1 / parseFloat(reverse.rows[0].rate);
+  throw new AppError(400, `Exchange rate not found: ${from} → ${to}`);
+}
 
 function mapStock(row: any) {
   return {
