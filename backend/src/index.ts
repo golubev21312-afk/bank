@@ -7,6 +7,12 @@ import userRoutes from './routes/users';
 import accountRoutes from './routes/accounts';
 import transactionRoutes from './routes/transactions';
 import cardRoutes from './routes/cards';
+import salaryRoutes from './routes/salary';
+import loanRoutes from './routes/loans';
+import creditCardRoutes from './routes/creditCards';
+import paymentRoutes from './routes/payments';
+import exchangeRoutes from './routes/exchange';
+import stockRoutes from './routes/stocks';
 
 const app = express();
 const PORT = 8080;
@@ -20,6 +26,12 @@ app.use('/api/users', userRoutes);
 app.use('/api/accounts', accountRoutes);
 app.use('/api', transactionRoutes);
 app.use('/api/cards', cardRoutes);
+app.use('/api/salary', salaryRoutes);
+app.use('/api/loans', loanRoutes);
+app.use('/api/credit-cards', creditCardRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api', exchangeRoutes);
+app.use('/api/stocks', stockRoutes);
 
 app.use(errorHandler);
 
