@@ -5,7 +5,7 @@ const pool = new Pool({
   port: 5432,
   database: 'neobank',
   user: 'postgres',
-  password: 'postgres',
+  password: '',
 });
 
 export async function initDatabase() {
