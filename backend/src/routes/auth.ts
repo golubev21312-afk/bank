@@ -27,6 +27,27 @@ router.post('/register', async (req: Request, res: Response, next) => {
     );
 
     const user = result.rows[0];
+
+    // Создаём стартовый счёт с начальным балансом
+    let accNumber: string;
+    do {
+      accNumber = '4081' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 10)).join('');
+      const exists = await pool.query('SELECT id FROM accounts WHERE account_number = $1', [accNumber]);
+      if (exists.rows.length === 0) break;
+    } while (true);
+
+    const acc = await pool.query(
+      `INSERT INTO accounts (user_id, account_number, account_type, balance, currency, status)
+       VALUES ($1, $2, 'CHECKING', 50000, 'RUB', 'ACTIVE') RETURNING id`,
+      [user.id, accNumber]
+    );
+
+    await pool.query(
+      `INSERT INTO transactions (account_id, type, amount, balance_after, description)
+       VALUES ($1, 'DEPOSIT', 50000, 50000, 'Welcome bonus')`,
+      [acc.rows[0].id]
+    );
+
     const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: JWT_EXPIRATION });
 
     res.json({
