@@ -40,6 +40,7 @@ const translations = {
   'nav.creditCards': { ru: 'Кредитные карты', en: 'Credit Cards' },
   'nav.exchange': { ru: 'Курсы валют', en: 'Exchange' },
   'nav.stocks': { ru: 'Инвестиции', en: 'Investments' },
+  'nav.admin': { ru: 'Администрирование', en: 'Administration' },
 
   // Dashboard
   'dash.totalBalance': { ru: 'Общий баланс', en: 'Total Balance' },
@@ -78,6 +79,11 @@ const translations = {
   'acc.closed': { ru: 'Счёт закрыт', en: 'Account closed' },
   'acc.tabActive': { ru: 'Активные', en: 'Active' },
   'acc.tabClosed': { ru: 'Закрытые', en: 'Closed' },
+  'acc.salaryWarning': { ru: 'К этому счёту привязан зарплатный проект. Выберите счёт для перепривязки.', en: 'Salary project is linked to this account. Select account to reassign.' },
+  'acc.salaryReassign': { ru: 'Перепривязать зарплату на счёт', en: 'Reassign salary to account' },
+  'acc.interestAnnual': { ru: '8% годовых', en: '8% annual' },
+  'acc.accrueInterest': { ru: 'Начислить %', en: 'Accrue %' },
+  'acc.interestAccrued': { ru: 'Проценты начислены!', en: 'Interest accrued!' },
 
   // Transactions
   'tx.title': { ru: 'История транзакций', en: 'Transaction History' },
@@ -243,6 +249,39 @@ const translations = {
   'prof.saving': { ru: 'Сохранение...', en: 'Saving...' },
   'prof.success': { ru: 'Профиль обновлён!', en: 'Profile updated successfully!' },
   'prof.memberSince': { ru: 'Дата регистрации', en: 'Member since' },
+
+  // Admin
+  'admin.users': { ru: 'Пользователи', en: 'Users' },
+  'admin.statistics': { ru: 'Статистика', en: 'Statistics' },
+  'admin.transactions': { ru: 'Транзакции', en: 'Transactions' },
+  'admin.block': { ru: 'Заблокировать', en: 'Block' },
+  'admin.unblock': { ru: 'Разблокировать', en: 'Unblock' },
+  'admin.makeAdmin': { ru: 'Сделать админом', en: 'Make Admin' },
+  'admin.removeAdmin': { ru: 'Убрать админа', en: 'Remove Admin' },
+  'admin.totalUsers': { ru: 'Всего пользователей', en: 'Total Users' },
+  'admin.totalAccounts': { ru: 'Всего счетов', en: 'Total Accounts' },
+  'admin.activeAccounts': { ru: 'Активных счетов', en: 'Active Accounts' },
+  'admin.systemBalance': { ru: 'Системный баланс', en: 'System Balance' },
+  'admin.totalTransactions': { ru: 'Всего транзакций', en: 'Total Transactions' },
+  'admin.transactionVolume': { ru: 'Объём транзакций', en: 'Transaction Volume' },
+  'admin.totalLoans': { ru: 'Всего кредитов', en: 'Total Loans' },
+  'admin.activeLoans': { ru: 'Активных кредитов', en: 'Active Loans' },
+  'admin.loanVolume': { ru: 'Объём кредитов', en: 'Loan Volume' },
+  'admin.search': { ru: 'Поиск по описанию, счёту или email...', en: 'Search by description, account or email...' },
+  'admin.prevPage': { ru: '← Назад', en: '← Prev' },
+  'admin.nextPage': { ru: 'Вперёд →', en: 'Next →' },
+  'admin.role': { ru: 'Роль', en: 'Role' },
+  'admin.actions': { ru: 'Действия', en: 'Actions' },
+  'admin.blocked': { ru: 'Заблокирован', en: 'Blocked' },
+  'admin.details': { ru: 'Подробнее', en: 'Details' },
+  'admin.accessDenied': { ru: 'Доступ запрещён', en: 'Access Denied' },
+  'admin.email': { ru: 'Email', en: 'Email' },
+  'admin.name': { ru: 'Имя', en: 'Name' },
+  'admin.phone': { ru: 'Телефон', en: 'Phone' },
+  'admin.accountsCount': { ru: 'Счетов', en: 'Accounts' },
+  'admin.totalBalance': { ru: 'Общий баланс', en: 'Total Balance' },
+  'admin.createdAt': { ru: 'Дата регистрации', en: 'Created At' },
+  'admin.user': { ru: 'Пользователь', en: 'User' },
 } as const;
 
 type TranslationKey = keyof typeof translations;

@@ -10,7 +10,7 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
 
@@ -26,6 +26,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { path: '/transactions', label: t('nav.transactions'), icon: '📋' },
     { path: '/cards', label: t('nav.cards'), icon: '🪪' },
     { path: '/profile', label: t('nav.profile'), icon: '👤' },
+    ...(user?.role === 'admin' ? [{ path: '/admin', label: t('nav.admin'), icon: '⚙️' }] : []),
   ];
 
   const handleLogout = () => {

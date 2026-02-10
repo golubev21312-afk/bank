@@ -13,6 +13,7 @@ import Loans from './pages/Loans/Loans';
 import CreditCards from './pages/CreditCards/CreditCards';
 import Exchange from './pages/Exchange/Exchange';
 import Stocks from './pages/Stocks/Stocks';
+import Admin from './pages/Admin/Admin';
 
 function App() {
   return (
@@ -104,6 +105,14 @@ function App() {
         element={
           <PrivateRoute>
             <Stocks />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <PrivateRoute>
+            <Admin />
           </PrivateRoute>
         }
       />

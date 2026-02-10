@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { AuthResponse, LoginRequest, RegisterRequest, User } from '../types';
 import { authService } from '../services/authService';
+import api from '../api/axios';
 
 interface AuthContextType {
   user: User | null;
@@ -23,6 +24,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const savedUser = localStorage.getItem('user');
     if (savedUser && token) {
       setUser(JSON.parse(savedUser));
+      // Fetch fresh user data from API to get up-to-date role and id
+      api.get('/users/me').then(res => {
+        const fresh: User = {
+          id: res.data.id,
+          email: res.data.email,
+          firstName: res.data.firstName,
+          lastName: res.data.lastName,
+          phone: res.data.phone || '',
+          role: res.data.role || 'user',
+          createdAt: res.data.createdAt || '',
+        };
+        setUser(fresh);
+        localStorage.setItem('user', JSON.stringify(fresh));
+      }).catch(() => {});
     }
     setLoading(false);
   }, [token]);
@@ -34,6 +49,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       firstName: response.firstName,
       lastName: response.lastName,
       phone: '',
+      role: response.role || 'user',
       createdAt: '',
     };
     setToken(response.token);

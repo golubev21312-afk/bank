@@ -9,6 +9,7 @@ export { JWT_SECRET, JWT_EXPIRATION };
 export interface AuthRequest extends Request {
   userId?: number;
   userEmail?: string;
+  userRole?: string;
 }
 
 export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
@@ -19,11 +20,19 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
 
   const token = header.substring(7);
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as { email: string; userId: number };
+    const payload = jwt.verify(token, JWT_SECRET) as { email: string; userId: number; role?: string };
     req.userId = payload.userId;
     req.userEmail = payload.email;
+    req.userRole = payload.role || 'user';
     next();
   } catch {
     return res.status(401).json({ error: 'Invalid token' });
   }
+}
+
+export function adminMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
+  if (req.userRole !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  next();
 }

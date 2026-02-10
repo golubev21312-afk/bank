@@ -76,6 +76,30 @@ router.put('/:id/close', async (req: AuthRequest, res: Response, next) => {
     if (acc.rows.length === 0) throw new AppError(404, 'Account not found');
     if (acc.rows[0].status === 'CLOSED') throw new AppError(400, 'Account already closed');
 
+    // Check if salary project is linked to this account
+    const salaryCheck = await client.query(
+      'SELECT id FROM salary_projects WHERE account_id = $1 AND is_active = true',
+      [accountId]
+    );
+    if (salaryCheck.rows.length > 0) {
+      const { reassignSalaryToAccountId } = req.body;
+      if (!reassignSalaryToAccountId) {
+        throw new AppError(400, 'Salary linked, provide reassignSalaryToAccountId');
+      }
+      // Verify target account exists and is active
+      const targetSalaryAcc = await client.query(
+        'SELECT id FROM accounts WHERE id = $1 AND user_id = $2 AND status = $3',
+        [reassignSalaryToAccountId, req.userId, 'ACTIVE']
+      );
+      if (targetSalaryAcc.rows.length === 0) {
+        throw new AppError(404, 'Target salary account not found');
+      }
+      await client.query(
+        'UPDATE salary_projects SET account_id = $1 WHERE account_id = $2 AND is_active = true',
+        [reassignSalaryToAccountId, accountId]
+      );
+    }
+
     const balance = parseFloat(acc.rows[0].balance);
 
     if (balance > 0 && !transferToAccountId) {
@@ -138,6 +162,47 @@ router.put('/:id/close', async (req: AuthRequest, res: Response, next) => {
 
     await client.query('COMMIT');
     res.json({ message: 'Account closed successfully' });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
+// Accrue interest on savings account
+router.post('/:id/accrue-interest', async (req: AuthRequest, res: Response, next) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const accountId = parseInt(req.params.id);
+
+    const acc = await client.query(
+      'SELECT * FROM accounts WHERE id = $1 AND user_id = $2 FOR UPDATE',
+      [accountId, req.userId]
+    );
+    if (acc.rows.length === 0) throw new AppError(404, 'Account not found');
+    if (acc.rows[0].account_type !== 'SAVINGS') throw new AppError(400, 'Only savings accounts accrue interest');
+    if (acc.rows[0].status !== 'ACTIVE') throw new AppError(400, 'Account is not active');
+
+    const balance = parseFloat(acc.rows[0].balance);
+    if (balance <= 0) throw new AppError(400, 'Balance must be positive');
+
+    const annualRate = 0.08;
+    const monthlyRate = annualRate / 12;
+    const interest = Math.round(balance * monthlyRate * 100) / 100;
+
+    const newBalance = Math.round((balance + interest) * 100) / 100;
+
+    await client.query('UPDATE accounts SET balance = $1 WHERE id = $2', [newBalance, accountId]);
+    await client.query(
+      `INSERT INTO transactions (account_id, type, amount, balance_after, description)
+       VALUES ($1, 'DEPOSIT', $2, $3, 'Interest accrual 8% annual')`,
+      [accountId, interest, newBalance]
+    );
+
+    await client.query('COMMIT');
+    res.json({ interest, newBalance });
   } catch (err) {
     await client.query('ROLLBACK');
     next(err);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../../components/Layout/Layout';
 import Button from '../../components/UI/Button';
@@ -7,6 +7,7 @@ import Loader from '../../components/UI/Loader';
 import { useAccounts } from '../../hooks/useAccounts';
 import { useLang } from '../../context/LangContext';
 import { accountService } from '../../services/accountService';
+import { SalaryProject } from '../../types';
 import api from '../../api/axios';
 import './Accounts.css';
 
@@ -16,6 +17,8 @@ const Accounts: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [closeModal, setCloseModal] = useState<number | null>(null);
   const [transferToId, setTransferToId] = useState<number | null>(null);
+  const [reassignSalaryToId, setReassignSalaryToId] = useState<number | null>(null);
+  const [salaryProject, setSalaryProject] = useState<SalaryProject | null>(null);
   const [accountType, setAccountType] = useState('CHECKING');
   const [currency, setCurrency] = useState('RUB');
   const [creating, setCreating] = useState(false);
@@ -24,6 +27,12 @@ const Accounts: React.FC = () => {
   const [error, setError] = useState('');
   const [tab, setTab] = useState<'active' | 'closed'>('active');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    api.get('/salary').then(res => {
+      if (res.data && res.data.id) setSalaryProject(res.data);
+    }).catch(() => {});
+  }, []);
 
   const handleCreate = async () => {
     setCreating(true);
@@ -53,9 +62,19 @@ const Accounts: React.FC = () => {
         }
         body.transferToAccountId = transferToId;
       }
+      // If salary is linked to this account, must reassign
+      if (salaryProject && salaryProject.isActive && salaryProject.accountId === closeModal) {
+        if (!reassignSalaryToId) {
+          setError(t('acc.salaryWarning'));
+          setClosing(false);
+          return;
+        }
+        body.reassignSalaryToAccountId = reassignSalaryToId;
+      }
       await api.put(`/accounts/${closeModal}/close`, body);
       setCloseModal(null);
       setTransferToId(null);
+      setReassignSalaryToId(null);
       refetch();
       setSuccess(t('acc.closed'));
       setTimeout(() => setSuccess(''), 3000);
@@ -117,6 +136,9 @@ const Accounts: React.FC = () => {
                   {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency === 'USD' ? '$' : acc.currency === 'EUR' ? '€' : acc.currency === 'GBP' ? '£' : acc.currency === 'CNY' ? '¥' : acc.currency}
                 </div>
                 <div className="account-number">{formatNumber(acc.accountNumber)}</div>
+                {acc.accountType === 'SAVINGS' && acc.status === 'ACTIVE' && (
+                  <span className="interest-rate-badge">{t('acc.interestAnnual')}</span>
+                )}
                 {acc.status === 'ACTIVE' && (
                   <div className="account-actions">
                     <Button size="sm" onClick={() => navigate('/payments')}>
@@ -125,6 +147,21 @@ const Accounts: React.FC = () => {
                     <Button size="sm" variant="secondary" onClick={() => navigate('/transactions')}>
                       {t('acc.history')}
                     </Button>
+                    {acc.accountType === 'SAVINGS' && (
+                      <Button size="sm" variant="secondary" onClick={async () => {
+                        try {
+                          await api.post(`/accounts/${acc.id}/accrue-interest`);
+                          refetch();
+                          setSuccess(t('acc.interestAccrued'));
+                          setTimeout(() => setSuccess(''), 3000);
+                        } catch (err: any) {
+                          setError(err.response?.data?.error || t('tr.error'));
+                          setTimeout(() => setError(''), 3000);
+                        }
+                      }}>
+                        {t('acc.accrueInterest')}
+                      </Button>
+                    )}
                     <Button size="sm" variant="secondary" onClick={() => setCloseModal(acc.id)}>
                       {t('acc.close')}
                     </Button>
@@ -191,6 +228,22 @@ const Accounts: React.FC = () => {
             <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
               {t('acc.closeNoBalance')}
             </p>
+          )}
+          {salaryProject && salaryProject.isActive && salaryProject.accountId === closeModal && (
+            <>
+              <div className="transfer-error" style={{ background: '#fff3cd', color: '#856404', border: '1px solid #ffc107' }}>
+                {t('acc.salaryWarning')}
+              </div>
+              <div className="select-group">
+                <label className="select-label">{t('acc.salaryReassign')}</label>
+                <select className="select-field" value={reassignSalaryToId || ''} onChange={e => setReassignSalaryToId(Number(e.target.value) || null)}>
+                  <option value="">{t('tr.selectAccount')}</option>
+                  {otherActive.map(a => (
+                    <option key={a.id} value={a.id}>...{a.accountNumber.slice(-4)} — {a.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {a.currency}</option>
+                  ))}
+                </select>
+              </div>
+            </>
           )}
           <Button onClick={handleClose} fullWidth disabled={closing}>
             {closing ? t('tr.processing') : t('acc.closeConfirm')}

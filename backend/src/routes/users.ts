@@ -8,7 +8,7 @@ router.use(authMiddleware);
 router.get('/me', async (req: AuthRequest, res: Response, next) => {
   try {
     const result = await pool.query(
-      'SELECT id, email, first_name, last_name, phone, created_at FROM users WHERE id = $1',
+      'SELECT id, email, first_name, last_name, phone, role, created_at FROM users WHERE id = $1',
       [req.userId]
     );
     const user = result.rows[0];
@@ -18,6 +18,7 @@ router.get('/me', async (req: AuthRequest, res: Response, next) => {
       firstName: user.first_name,
       lastName: user.last_name,
       phone: user.phone,
+      role: user.role || 'user',
       createdAt: user.created_at,
     });
   } catch (err) {

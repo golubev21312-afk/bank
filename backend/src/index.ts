@@ -13,6 +13,7 @@ import creditCardRoutes from './routes/creditCards';
 import paymentRoutes from './routes/payments';
 import exchangeRoutes from './routes/exchange';
 import stockRoutes from './routes/stocks';
+import adminRoutes from './routes/admin';
 
 const app = express();
 const PORT = 8080;
@@ -32,6 +33,7 @@ app.use('/api/credit-cards', creditCardRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api', exchangeRoutes);
 app.use('/api/stocks', stockRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(errorHandler);
 

@@ -4,6 +4,7 @@ export interface User {
   firstName: string;
   lastName: string;
   phone: string;
+  role: string;
   createdAt: string;
 }
 
@@ -12,6 +13,39 @@ export interface AuthResponse {
   email: string;
   firstName: string;
   lastName: string;
+  role: string;
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  role: string;
+  isBlocked: boolean;
+  createdAt: string;
+  accountsCount: number;
+  totalBalance: number;
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  totalAccounts: number;
+  activeAccounts: number;
+  systemBalance: number;
+  totalTransactions: number;
+  transactionVolume: number;
+  totalLoans: number;
+  activeLoans: number;
+  loanVolume: number;
+}
+
+export interface AdminTransactionsResponse {
+  transactions: Transaction[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export interface LoginRequest {

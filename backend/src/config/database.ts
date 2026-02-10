@@ -142,6 +142,10 @@ export async function initDatabase() {
       );
     `);
 
+    // Add role and is_blocked columns for admin panel
+    await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) DEFAULT 'user'`);
+    await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_blocked BOOLEAN DEFAULT false`);
+
     // Add unique constraint for existing DBs (safe if already exists)
     await client.query(`
       CREATE UNIQUE INDEX IF NOT EXISTS exchange_rates_pair_idx

@@ -42,13 +42,14 @@ router.post('/register', async (req: Request, res: Response, next) => {
       [user.id, accNumber]
     );
 
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: JWT_EXPIRATION });
+    const token = jwt.sign({ userId: user.id, email: user.email, role: 'user' }, JWT_SECRET, { expiresIn: JWT_EXPIRATION });
 
     res.json({
       token,
       email: user.email,
       firstName: user.first_name,
       lastName: user.last_name,
+      role: 'user',
     });
   } catch (err) {
     next(err);
@@ -63,7 +64,7 @@ router.post('/login', async (req: Request, res: Response, next) => {
       throw new AppError(400, 'Email and password required');
     }
 
-    const result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+    const result = await pool.query('SELECT id, email, password_hash, first_name, last_name, role FROM users WHERE email = $1', [email]);
     if (result.rows.length === 0) {
       throw new AppError(401, 'Invalid email or password');
     }
@@ -74,13 +75,15 @@ router.post('/login', async (req: Request, res: Response, next) => {
       throw new AppError(401, 'Invalid email or password');
     }
 
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: JWT_EXPIRATION });
+    const role = user.role || 'user';
+    const token = jwt.sign({ userId: user.id, email: user.email, role }, JWT_SECRET, { expiresIn: JWT_EXPIRATION });
 
     res.json({
       token,
       email: user.email,
       firstName: user.first_name,
       lastName: user.last_name,
+      role,
     });
   } catch (err) {
     next(err);
