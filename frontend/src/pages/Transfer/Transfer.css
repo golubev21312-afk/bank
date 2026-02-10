@@ -1,0 +1,104 @@
+.transfer-container {
+  max-width: 560px;
+}
+
+.transfer-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.transfer-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+.transfer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.transfer-success {
+  background: var(--success-bg);
+  color: var(--success);
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.transfer-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  text-align: center;
+}
+
+.transfer-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-main);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 8px;
+}
+
+.transfer-tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.transfer-tab.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.account-select-item {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+}
+
+.account-select-item:hover {
+  border-color: var(--primary);
+}
+
+.account-select-item.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.account-select-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.account-select-number {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: monospace;
+}
+
+.account-select-balance {
+  font-size: 14px;
+  font-weight: 600;
+}

@@ -1,0 +1,125 @@
+.cards-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+}
+
+.card-visual {
+  background: linear-gradient(135deg, var(--bg-dark) 0%, #2d3250 100%);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  color: var(--text-white);
+  position: relative;
+  overflow: hidden;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-md);
+}
+
+.card-visual.MASTERCARD {
+  background: linear-gradient(135deg, #1a1f36 0%, #432874 100%);
+}
+
+.card-visual.BLOCKED {
+  opacity: 0.6;
+}
+
+.card-visual-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.card-type-label {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.card-status-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.card-status-badge.ACTIVE {
+  background: rgba(62, 207, 142, 0.2);
+  color: var(--success);
+}
+
+.card-status-badge.BLOCKED {
+  background: rgba(226, 89, 80, 0.2);
+  color: var(--danger);
+}
+
+.card-number-display {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  font-family: monospace;
+  text-align: center;
+  margin: 20px 0;
+}
+
+.card-visual-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.card-holder-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 4px;
+}
+
+.card-holder-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.card-expiry-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 4px;
+  text-align: right;
+}
+
+.card-expiry-value {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 12px 0 0;
+}
+
+.card-account-link {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
