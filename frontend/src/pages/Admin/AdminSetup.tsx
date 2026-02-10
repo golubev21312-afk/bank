@@ -24,7 +24,11 @@ const AdminSetup: React.FC = () => {
     setProcessing(true);
     setError('');
     try {
-      await api.post('/admin/setup', { password });
+      const setupRes = await api.post('/admin/setup', { password });
+      // Save new JWT token with admin role
+      if (setupRes.data.token) {
+        localStorage.setItem('token', setupRes.data.token);
+      }
       setSuccess(true);
       const res = await api.get('/users/me');
       const fresh = {

@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
+import jwt from 'jsonwebtoken';
 import pool from '../config/database';
-import { AuthRequest, authMiddleware, adminMiddleware } from '../middleware/auth';
+import { AuthRequest, authMiddleware, adminMiddleware, JWT_SECRET, JWT_EXPIRATION } from '../middleware/auth';
 import { AppError } from '../middleware/errorHandler';
 
 const router = Router();
@@ -13,7 +14,9 @@ router.post('/setup', authMiddleware, async (req: AuthRequest, res: Response, ne
       throw new AppError(403, 'Wrong admin password');
     }
     await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [req.userId]);
-    res.json({ message: 'You are now admin' });
+    // Issue new JWT with role='admin'
+    const token = jwt.sign({ userId: req.userId, email: req.userEmail, role: 'admin' }, JWT_SECRET, { expiresIn: JWT_EXPIRATION });
+    res.json({ message: 'You are now admin', token });
   } catch (err) {
     next(err);
   }
