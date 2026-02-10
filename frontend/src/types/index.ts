@@ -41,6 +41,7 @@ export interface Transaction {
   id: number;
   accountId: number;
   accountNumber: string;
+  currency: string | null;
   type: string;
   amount: number;
   balanceAfter: number;
@@ -66,4 +67,105 @@ export interface TransferRequest {
   toAccountNumber: string;
   amount: number;
   description?: string;
+}
+
+export interface SalaryProject {
+  id: number;
+  userId: number;
+  accountId: number;
+  accountNumber: string;
+  employerName: string;
+  salaryAmount: number;
+  payDay: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface Loan {
+  id: number;
+  userId: number;
+  accountId: number;
+  amount: number;
+  interestRate: number;
+  termMonths: number;
+  monthlyPayment: number;
+  remainingAmount: number;
+  status: string;
+  nextPaymentDate: string;
+  createdAt: string;
+  payments?: LoanPayment[];
+}
+
+export interface LoanPayment {
+  id: number;
+  loanId: number;
+  amount: number;
+  principal: number;
+  interest: number;
+  remainingAfter: number;
+  paidAt: string;
+}
+
+export interface CreditCard {
+  id: number;
+  cardId: number;
+  cardNumber: string;
+  cardHolder: string;
+  expiryDate: string;
+  cardType: string;
+  cardStatus: string;
+  accountNumber: string;
+  accountId: number;
+  creditLimit: number;
+  usedAmount: number;
+  minPayment: number;
+  interestRate: number;
+  dueDate: string;
+  status: string;
+}
+
+export interface Payment {
+  id: number;
+  accountId: number;
+  category: string;
+  provider: string;
+  accountNumber: string;
+  amount: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface Stock {
+  id: number;
+  symbol: string;
+  name: string;
+  price: number;
+  changePercent: number;
+  currency: string;
+  updatedAt: string;
+}
+
+export interface UserStock {
+  id: number;
+  userId: number;
+  accountId: number;
+  stockId: number;
+  symbol: string;
+  name: string;
+  quantity: number;
+  avgBuyPrice: number;
+  currentPrice: number;
+  changePercent: number;
+  currency: string;
+  totalValue: number;
+  profitLoss: number;
+  createdAt: string;
+}
+
+export interface ExchangeRate {
+  id: number;
+  fromCurrency: string;
+  toCurrency: string;
+  rate: number;
+  updatedAt: string;
 }

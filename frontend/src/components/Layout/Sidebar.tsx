@@ -17,9 +17,14 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const navItems = [
     { path: '/dashboard', label: t('nav.dashboard'), icon: '📊' },
     { path: '/accounts', label: t('nav.accounts'), icon: '🏦' },
+    { path: '/payments', label: t('nav.payments'), icon: '💸' },
+    { path: '/transfer', label: t('nav.transfer'), icon: '🔄' },
+    { path: '/loans', label: t('nav.loans'), icon: '💰' },
+    { path: '/credit-cards', label: t('nav.creditCards'), icon: '💳' },
+    { path: '/exchange', label: t('nav.exchange'), icon: '💱' },
+    { path: '/stocks', label: t('nav.stocks'), icon: '📈' },
     { path: '/transactions', label: t('nav.transactions'), icon: '📋' },
-    { path: '/transfer', label: t('nav.transfer'), icon: '💸' },
-    { path: '/cards', label: t('nav.cards'), icon: '💳' },
+    { path: '/cards', label: t('nav.cards'), icon: '🪪' },
     { path: '/profile', label: t('nav.profile'), icon: '👤' },
   ];
 

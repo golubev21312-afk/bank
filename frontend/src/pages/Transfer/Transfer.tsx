@@ -8,14 +8,13 @@ import { useLang } from '../../context/LangContext';
 import { transactionService } from '../../services/transactionService';
 import './Transfer.css';
 
-type Tab = 'transfer' | 'deposit' | 'withdraw';
+type Tab = 'deposit' | 'withdraw';
 
 const Transfer: React.FC = () => {
   const { accounts, loading, refetch } = useAccounts();
   const { t } = useLang();
   const [tab, setTab] = useState<Tab>('deposit');
   const [selectedAccount, setSelectedAccount] = useState<number | null>(null);
-  const [toAccount, setToAccount] = useState('');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -25,7 +24,6 @@ const Transfer: React.FC = () => {
   const resetForm = () => {
     setAmount('');
     setDescription('');
-    setToAccount('');
     setError('');
   };
 
@@ -42,22 +40,9 @@ const Transfer: React.FC = () => {
       if (tab === 'deposit') {
         await transactionService.deposit(selectedAccount, amountNum, description || undefined);
         setSuccess(t('tr.depositSuccess'));
-      } else if (tab === 'withdraw') {
+      } else {
         await transactionService.withdraw(selectedAccount, amountNum, description || undefined);
         setSuccess(t('tr.withdrawSuccess'));
-      } else {
-        if (!toAccount) {
-          setError(t('tr.enterRecipient'));
-          setSubmitting(false);
-          return;
-        }
-        await transactionService.transfer({
-          fromAccountId: selectedAccount,
-          toAccountNumber: toAccount,
-          amount: amountNum,
-          description: description || undefined,
-        });
-        setSuccess(t('tr.transferSuccess'));
       }
       resetForm();
       refetch();
@@ -87,12 +72,6 @@ const Transfer: React.FC = () => {
             >
               {t('tr.withdraw')}
             </button>
-            <button
-              className={`transfer-tab ${tab === 'transfer' ? 'active' : ''}`}
-              onClick={() => { setTab('transfer'); resetForm(); setSuccess(''); }}
-            >
-              {t('tr.transfer')}
-            </button>
           </div>
 
           {success && <div className="transfer-success">{success}</div>}
@@ -101,7 +80,7 @@ const Transfer: React.FC = () => {
           <form className="transfer-form" onSubmit={handleSubmit}>
             <div>
               <label className="select-label" style={{ marginBottom: '8px', display: 'block' }}>
-                {tab === 'transfer' ? t('tr.fromAccount') : t('tr.selectAccount')}
+                {t('tr.selectAccount')}
               </label>
               {accounts.filter((a) => a.status === 'ACTIVE').map((acc) => (
                 <div
@@ -120,16 +99,6 @@ const Transfer: React.FC = () => {
                 </div>
               ))}
             </div>
-
-            {tab === 'transfer' && (
-              <Input
-                label={t('tr.recipientAccount')}
-                placeholder="40817810..."
-                value={toAccount}
-                onChange={(e) => setToAccount(e.target.value)}
-                required
-              />
-            )}
 
             <Input
               label={t('field.amount')}
@@ -159,9 +128,7 @@ const Transfer: React.FC = () => {
                 ? t('tr.processing')
                 : tab === 'deposit'
                 ? t('tr.deposit')
-                : tab === 'withdraw'
-                ? t('tr.withdraw')
-                : t('tr.send')}
+                : t('tr.withdraw')}
             </Button>
           </form>
         </div>

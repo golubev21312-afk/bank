@@ -1,0 +1,110 @@
+.cc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.cc-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 20px;
+}
+
+.cc-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.cc-visual {
+  background: linear-gradient(135deg, #1a1f36, #2d3561, #635bff);
+  color: white;
+  padding: 24px;
+}
+
+.cc-visual-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.cc-type {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  opacity: 0.8;
+}
+
+.cc-card-type {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cc-number {
+  font-size: 16px;
+  font-family: monospace;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.cc-visual-bottom {
+  display: flex;
+  justify-content: space-between;
+}
+
+.cc-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 2px;
+}
+
+.cc-holder {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cc-expiry {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cc-info {
+  padding: 20px 24px;
+}
+
+.cc-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+}
+
+.cc-used {
+  color: var(--warning);
+}
+
+.cc-min {
+  color: var(--danger);
+}
+
+.cc-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 768px) {
+  .cc-grid {
+    grid-template-columns: 1fr;
+  }
+}

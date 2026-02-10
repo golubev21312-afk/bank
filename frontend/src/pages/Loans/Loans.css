@@ -1,0 +1,145 @@
+.loans-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.loans-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.loans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+.loan-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.loan-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.loan-amount {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.loan-status {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.loan-status.ACTIVE {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.loan-status.PAID {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.loan-status.OVERDUE {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.loan-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.loan-progress-bar {
+  height: 8px;
+  background: var(--bg-main);
+  border-radius: 4px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+
+.loan-progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.loan-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.loan-calculator {
+  background: var(--bg-main);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.loan-calc-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.loan-calc-value {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.loan-detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.loan-payments-table {
+  font-size: 13px;
+}
+
+.loan-payments-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  font-weight: 600;
+  border-bottom: 2px solid var(--border);
+}
+
+.loan-payments-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 768px) {
+  .loans-grid {
+    grid-template-columns: 1fr;
+  }
+}

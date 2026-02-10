@@ -33,7 +33,8 @@ export const transactionService = {
     return response.data;
   },
 
-  transfer: async (data: TransferRequest): Promise<void> => {
-    await api.post('/transfers', data);
+  transfer: async (data: TransferRequest): Promise<any> => {
+    const response = await api.post('/transfers', data);
+    return response.data;
   },
 };

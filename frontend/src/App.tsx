@@ -8,6 +8,11 @@ import Transactions from './pages/Transactions/Transactions';
 import Transfer from './pages/Transfer/Transfer';
 import Cards from './pages/Cards/Cards';
 import Profile from './pages/Profile/Profile';
+import Payments from './pages/Payments/Payments';
+import Loans from './pages/Loans/Loans';
+import CreditCards from './pages/CreditCards/CreditCards';
+import Exchange from './pages/Exchange/Exchange';
+import Stocks from './pages/Stocks/Stocks';
 
 function App() {
   return (
@@ -59,6 +64,46 @@ function App() {
         element={
           <PrivateRoute>
             <Profile />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/payments"
+        element={
+          <PrivateRoute>
+            <Payments />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/loans"
+        element={
+          <PrivateRoute>
+            <Loans />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/credit-cards"
+        element={
+          <PrivateRoute>
+            <CreditCards />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/exchange"
+        element={
+          <PrivateRoute>
+            <Exchange />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/stocks"
+        element={
+          <PrivateRoute>
+            <Stocks />
           </PrivateRoute>
         }
       />

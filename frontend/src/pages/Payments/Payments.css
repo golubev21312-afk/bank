@@ -1,0 +1,99 @@
+.payments-container {
+  max-width: 620px;
+}
+
+.payments-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.payments-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-main);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 8px;
+}
+
+.payments-tab {
+  flex: 1;
+  padding: 10px 6px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.payments-tab.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.payments-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.payments-history {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  margin-top: 24px;
+}
+
+.payments-history-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.payments-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.payment-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.payment-history-item:last-child {
+  border-bottom: none;
+}
+
+.payment-history-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.payment-history-provider {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.payment-history-category {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: capitalize;
+}
+
+.payment-history-amount {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
+}
