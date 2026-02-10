@@ -153,7 +153,19 @@ export async function initDatabase() {
           ('RUB', 'USD', 0.010811),
           ('RUB', 'EUR', 0.009980),
           ('RUB', 'GBP', 0.008562),
-          ('RUB', 'CNY', 0.078431)
+          ('RUB', 'CNY', 0.078431),
+          ('USD', 'EUR', 0.9231),
+          ('EUR', 'USD', 1.0832),
+          ('USD', 'GBP', 0.7920),
+          ('GBP', 'USD', 1.2627),
+          ('USD', 'CNY', 7.2549),
+          ('CNY', 'USD', 0.1378),
+          ('EUR', 'GBP', 0.8579),
+          ('GBP', 'EUR', 1.1657),
+          ('EUR', 'CNY', 7.8588),
+          ('CNY', 'EUR', 0.1273),
+          ('GBP', 'CNY', 9.1608),
+          ('CNY', 'GBP', 0.1092)
       `);
     }
 
@@ -171,7 +183,16 @@ export async function initDatabase() {
           ('MTSS', 'МТС', 280.40, -1.20, 'RUB'),
           ('AAPL', 'Apple Inc.', 178.50, 1.80, 'USD'),
           ('GOOGL', 'Alphabet Inc.', 141.20, 0.95, 'USD'),
-          ('MSFT', 'Microsoft Corp.', 378.90, 1.45, 'USD')
+          ('MSFT', 'Microsoft Corp.', 378.90, 1.45, 'USD'),
+          ('SHEL', 'Shell plc', 27.45, 0.65, 'GBP'),
+          ('HSBA', 'HSBC Holdings', 6.82, -0.35, 'GBP'),
+          ('BP', 'BP plc', 4.95, 0.40, 'GBP'),
+          ('SAP', 'SAP SE', 192.30, 1.10, 'EUR'),
+          ('SIE', 'Siemens AG', 178.60, -0.25, 'EUR'),
+          ('AIR', 'Airbus SE', 145.80, 0.70, 'EUR'),
+          ('BABA', 'Alibaba Group', 85.40, 2.30, 'CNY'),
+          ('JD', 'JD.com Inc.', 128.50, -1.15, 'CNY'),
+          ('BIDU', 'Baidu Inc.', 102.70, 0.90, 'CNY')
       `);
     }
 

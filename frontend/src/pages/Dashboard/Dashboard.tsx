@@ -76,7 +76,7 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c;
+  const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c === 'GBP' ? '£' : c === 'CNY' ? '¥' : c;
 
   // Convert amount from one currency to another using loaded rates
   const convert = (amount: number, from: string, to: string): number => {
@@ -94,7 +94,7 @@ const Dashboard: React.FC = () => {
     return sum + convert(bal, cur, viewCurrency);
   }, 0);
 
-  const availableCurrencies = ['RUB', 'USD', 'EUR'];
+  const availableCurrencies = ['RUB', 'USD', 'EUR', 'GBP', 'CNY'];
   const mainRates = rates.filter(r => r.toCurrency === 'RUB');
   const activeLoans = loans.filter(l => l.status === 'ACTIVE');
   const nextLoan = activeLoans.sort((a, b) =>

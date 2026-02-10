@@ -93,7 +93,7 @@ const Transfer: React.FC = () => {
                       ...{acc.accountNumber.slice(-4)} ({acc.accountType === 'CHECKING' ? t('acc.type.checking') : t('acc.type.savings')})
                     </span>
                     <span className="account-select-balance">
-                      {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency}
+                      {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency === 'USD' ? '$' : acc.currency === 'EUR' ? '€' : acc.currency === 'GBP' ? '£' : acc.currency === 'CNY' ? '¥' : acc.currency}
                     </span>
                   </div>
                 </div>

@@ -165,7 +165,7 @@ const Payments: React.FC = () => {
                       ...{acc.accountNumber.slice(-4)} ({acc.currency})
                     </span>
                     <span className="account-select-balance">
-                      {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency}
+                      {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency === 'USD' ? '$' : acc.currency === 'EUR' ? '€' : acc.currency === 'GBP' ? '£' : acc.currency === 'CNY' ? '¥' : acc.currency}
                     </span>
                   </div>
                 </div>

@@ -86,7 +86,7 @@ const Stocks: React.FC = () => {
 
   if (loading) return <Layout title={t('nav.stocks')}><Loader /></Layout>;
 
-  const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c;
+  const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c === 'GBP' ? '£' : c === 'CNY' ? '¥' : c;
   const activeAccounts = accounts.filter(a => a.status === 'ACTIVE');
 
   // Group portfolio totals by currency
@@ -108,7 +108,7 @@ const Stocks: React.FC = () => {
 
   const totalValueConverted = Object.entries(portfolioTotals).reduce((sum, [cur, d]) => sum + convert(d.value, cur, viewCurrency), 0);
   const totalPLConverted = Object.entries(portfolioTotals).reduce((sum, [cur, d]) => sum + convert(d.pl, cur, viewCurrency), 0);
-  const availableCurrencies = ['RUB', 'USD', 'EUR'];
+  const availableCurrencies = ['RUB', 'USD', 'EUR', 'GBP', 'CNY'];
 
   return (
     <Layout title={t('nav.stocks')}>
@@ -228,7 +228,7 @@ const Stocks: React.FC = () => {
         <div className="modal-form">
           {buyModal && (
             <div style={{ fontSize: 14, marginBottom: 8 }}>
-              {t('stock.price')}: <strong>{buyModal.price.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {buyModal.currency === 'RUB' ? '₽' : '$'}</strong>
+              {t('stock.price')}: <strong>{buyModal.price.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {cs(buyModal.currency)}</strong>
             </div>
           )}
           <div>
@@ -250,7 +250,7 @@ const Stocks: React.FC = () => {
             value={quantity} onChange={e => setQuantity(e.target.value)} />
           {buyModal && quantity && (
             <div className="stock-total">
-              {t('stock.total')}: {(buyModal.price * parseInt(quantity || '0')).toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {buyModal.currency === 'RUB' ? '₽' : '$'}
+              {t('stock.total')}: {(buyModal.price * parseInt(quantity || '0')).toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {cs(buyModal.currency)}
             </div>
           )}
           <Button onClick={handleBuy} fullWidth disabled={submitting || !selectedAccount || !quantity}>

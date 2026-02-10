@@ -6,7 +6,7 @@ import { transactionService } from '../../services/transactionService';
 import { Transaction } from '../../types';
 import './Transactions.css';
 
-const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c;
+const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c === 'GBP' ? '£' : c === 'CNY' ? '¥' : c;
 
 const Transactions: React.FC = () => {
   const { t } = useLang();

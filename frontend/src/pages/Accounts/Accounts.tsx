@@ -114,7 +114,7 @@ const Accounts: React.FC = () => {
                   <span className={`account-status ${acc.status}`}>{acc.status}</span>
                 </div>
                 <div className="account-balance">
-                  {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency === 'USD' ? '$' : '€'}
+                  {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency === 'USD' ? '$' : acc.currency === 'EUR' ? '€' : acc.currency === 'GBP' ? '£' : acc.currency === 'CNY' ? '¥' : acc.currency}
                 </div>
                 <div className="account-number">{formatNumber(acc.accountNumber)}</div>
                 {acc.status === 'ACTIVE' && (
@@ -152,6 +152,8 @@ const Accounts: React.FC = () => {
               <option value="RUB">RUB (₽)</option>
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="CNY">CNY (¥)</option>
             </select>
           </div>
           <Button onClick={handleCreate} fullWidth disabled={creating}>

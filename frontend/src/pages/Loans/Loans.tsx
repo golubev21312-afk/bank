@@ -96,7 +96,7 @@ const Loans: React.FC = () => {
 
   if (loading) return <Layout title={t('nav.loans')}><Loader /></Layout>;
 
-  const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c;
+  const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c === 'GBP' ? '£' : c === 'CNY' ? '¥' : c;
   const loanCurrency = (loan: Loan) => cs(accounts.find(a => a.id === loan.accountId)?.currency || 'RUB');
   const activeAccounts = accounts.filter(a => a.status === 'ACTIVE');
 

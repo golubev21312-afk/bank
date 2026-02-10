@@ -95,7 +95,7 @@ const CreditCards: React.FC = () => {
 
   if (loading) return <Layout title={t('nav.creditCards')}><Loader /></Layout>;
 
-  const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c;
+  const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c === 'GBP' ? '£' : c === 'CNY' ? '¥' : c;
   const cardCur = (card: CreditCard) => cs(accounts.find(a => a.id === card.accountId)?.currency || 'RUB');
   const activeAccounts = accounts.filter(a => a.status === 'ACTIVE');
 
