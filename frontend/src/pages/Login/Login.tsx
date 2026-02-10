@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { useLang } from '../../context/LangContext';
 import Input from '../../components/UI/Input';
 import Button from '../../components/UI/Button';
 import './Login.css';
@@ -11,6 +12,7 @@ const Login: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const { t, lang, setLang } = useLang();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -21,7 +23,7 @@ const Login: React.FC = () => {
       await login({ email, password });
       navigate('/dashboard');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Login failed');
+      setError(err.response?.data?.error || t('auth.error'));
     } finally {
       setLoading(false);
     }
@@ -30,14 +32,18 @@ const Login: React.FC = () => {
   return (
     <div className="login-page">
       <div className="login-card">
+        <div className="login-lang">
+          <button className={lang === 'ru' ? 'active' : ''} onClick={() => setLang('ru')}>RU</button>
+          <button className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
+        </div>
         <div className="login-logo">
           Neo<span>Bank</span>
         </div>
-        <p className="login-subtitle">Sign in to your account</p>
+        <p className="login-subtitle">{t('auth.login.subtitle')}</p>
         <form className="login-form" onSubmit={handleSubmit}>
           {error && <div className="login-error">{error}</div>}
           <Input
-            label="Email"
+            label={t('field.email')}
             type="email"
             placeholder="your@email.com"
             value={email}
@@ -45,19 +51,19 @@ const Login: React.FC = () => {
             required
           />
           <Input
-            label="Password"
+            label={t('field.password')}
             type="password"
-            placeholder="Enter your password"
+            placeholder={t('field.password.placeholder')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
           <Button type="submit" fullWidth size="lg" disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? t('auth.login.loading') : t('auth.login')}
           </Button>
         </form>
         <div className="login-footer">
-          Don't have an account? <Link to="/register">Sign Up</Link>
+          {t('auth.no_account')} <Link to="/register">{t('auth.register')}</Link>
         </div>
       </div>
     </div>

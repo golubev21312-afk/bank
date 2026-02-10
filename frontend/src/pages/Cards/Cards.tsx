@@ -5,10 +5,12 @@ import Modal from '../../components/UI/Modal';
 import Loader from '../../components/UI/Loader';
 import { cardService } from '../../services/cardService';
 import { useAccounts } from '../../hooks/useAccounts';
+import { useLang } from '../../context/LangContext';
 import { Card } from '../../types';
 import './Cards.css';
 
 const Cards: React.FC = () => {
+  const { t } = useLang();
   const [cards, setCards] = useState<Card[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -52,27 +54,20 @@ const Cards: React.FC = () => {
     }
   };
 
-  if (loading) return <Layout title="Cards"><Loader /></Layout>;
+  if (loading) return <Layout title={t('nav.cards')}><Loader /></Layout>;
 
   return (
-    <Layout title="Cards">
+    <Layout title={t('nav.cards')}>
       <div className="cards-header">
         <h2 style={{ fontSize: '18px', fontWeight: 700 }}>
-          Your Cards ({cards.length})
+          {t('card.title')} ({cards.length})
         </h2>
-        <Button onClick={() => setModalOpen(true)}>+ Issue Card</Button>
+        <Button onClick={() => setModalOpen(true)}>{t('card.issue')}</Button>
       </div>
 
       {cards.length === 0 ? (
-        <div
-          className="empty-state"
-          style={{
-            background: 'var(--bg-card)',
-            borderRadius: 'var(--radius-md)',
-            padding: '48px',
-          }}
-        >
-          No cards yet. Issue your first virtual card!
+        <div className="empty-state" style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: '48px' }}>
+          {t('card.empty')}
         </div>
       ) : (
         <div className="cards-grid">
@@ -86,22 +81,22 @@ const Cards: React.FC = () => {
                 <div className="card-number-display">{card.cardNumber}</div>
                 <div className="card-visual-bottom">
                   <div>
-                    <div className="card-holder-label">Card Holder</div>
+                    <div className="card-holder-label">{t('card.holder')}</div>
                     <div className="card-holder-name">{card.cardHolder}</div>
                   </div>
                   <div>
-                    <div className="card-expiry-label">Expires</div>
+                    <div className="card-expiry-label">{t('card.expires')}</div>
                     <div className="card-expiry-value">{card.expiryDate}</div>
                   </div>
                 </div>
               </div>
               <div className="card-footer">
                 <span className="card-account-link">
-                  Account: ...{card.accountNumber.slice(-4)}
+                  {t('card.account')}: ...{card.accountNumber.slice(-4)}
                 </span>
                 {card.status === 'ACTIVE' && (
                   <Button size="sm" variant="danger" onClick={() => handleBlock(card.id)}>
-                    Block
+                    {t('card.block')}
                   </Button>
                 )}
               </div>
@@ -110,38 +105,32 @@ const Cards: React.FC = () => {
         </div>
       )}
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Issue New Card">
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={t('card.issueTitle')}>
         <div className="modal-form">
           <div className="select-group">
-            <label className="select-label">Link to Account</label>
+            <label className="select-label">{t('card.linkAccount')}</label>
             <select
               className="select-field"
               value={selectedAccountId ?? ''}
               onChange={(e) => setSelectedAccountId(Number(e.target.value))}
             >
-              <option value="">Select account...</option>
-              {accounts
-                .filter((a) => a.status === 'ACTIVE')
-                .map((acc) => (
-                  <option key={acc.id} value={acc.id}>
-                    ...{acc.accountNumber.slice(-4)} — {acc.balance.toLocaleString('ru-RU')} {acc.currency}
-                  </option>
-                ))}
+              <option value="">{t('card.selectAccount')}</option>
+              {accounts.filter((a) => a.status === 'ACTIVE').map((acc) => (
+                <option key={acc.id} value={acc.id}>
+                  ...{acc.accountNumber.slice(-4)} — {acc.balance.toLocaleString('ru-RU')} {acc.currency}
+                </option>
+              ))}
             </select>
           </div>
           <div className="select-group">
-            <label className="select-label">Card Type</label>
-            <select
-              className="select-field"
-              value={cardType}
-              onChange={(e) => setCardType(e.target.value)}
-            >
+            <label className="select-label">{t('card.type')}</label>
+            <select className="select-field" value={cardType} onChange={(e) => setCardType(e.target.value)}>
               <option value="VISA">VISA</option>
               <option value="MASTERCARD">MASTERCARD</option>
             </select>
           </div>
           <Button onClick={handleIssue} fullWidth disabled={issuing || !selectedAccountId}>
-            {issuing ? 'Issuing...' : 'Issue Card'}
+            {issuing ? t('card.issuing') : t('card.issueBtn')}
           </Button>
         </div>
       </Modal>

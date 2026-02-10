@@ -4,12 +4,14 @@ import Input from '../../components/UI/Input';
 import Button from '../../components/UI/Button';
 import Loader from '../../components/UI/Loader';
 import { useAuth } from '../../hooks/useAuth';
+import { useLang } from '../../context/LangContext';
 import api from '../../api/axios';
 import { User } from '../../types';
 import './Profile.css';
 
 const Profile: React.FC = () => {
   const { user } = useAuth();
+  const { t } = useLang();
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -42,7 +44,7 @@ const Profile: React.FC = () => {
     try {
       const res = await api.put<User>('/users/me', form);
       setProfile(res.data);
-      setSuccess('Profile updated successfully!');
+      setSuccess(t('prof.success'));
       const savedUser = localStorage.getItem('user');
       if (savedUser) {
         const u = JSON.parse(savedUser);
@@ -57,10 +59,10 @@ const Profile: React.FC = () => {
     }
   };
 
-  if (loading) return <Layout title="Profile"><Loader /></Layout>;
+  if (loading) return <Layout title={t('nav.profile')}><Loader /></Layout>;
 
   return (
-    <Layout title="Profile">
+    <Layout title={t('nav.profile')}>
       <div className="profile-container">
         <div className="profile-card">
           <div className="profile-header">
@@ -80,44 +82,21 @@ const Profile: React.FC = () => {
 
           <form className="profile-form" onSubmit={handleSave}>
             <div className="profile-row">
-              <Input
-                label="First Name"
-                name="firstName"
-                value={form.firstName}
-                onChange={handleChange}
-                required
-              />
-              <Input
-                label="Last Name"
-                name="lastName"
-                value={form.lastName}
-                onChange={handleChange}
-                required
-              />
+              <Input label={t('field.firstName')} name="firstName" value={form.firstName} onChange={handleChange} required />
+              <Input label={t('field.lastName')} name="lastName" value={form.lastName} onChange={handleChange} required />
             </div>
-            <Input
-              label="Phone"
-              name="phone"
-              value={form.phone}
-              onChange={handleChange}
-            />
-            <Input
-              label="Email"
-              value={profile?.email || ''}
-              disabled
-            />
+            <Input label={t('field.phone')} name="phone" value={form.phone} onChange={handleChange} />
+            <Input label={t('field.email')} value={profile?.email || ''} disabled />
             <Button type="submit" fullWidth disabled={saving}>
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? t('prof.saving') : t('prof.save')}
             </Button>
           </form>
 
           <div className="profile-info">
             <div className="profile-info-item">
-              <span className="profile-info-label">Member since</span>
+              <span className="profile-info-label">{t('prof.memberSince')}</span>
               <span>
-                {profile?.createdAt
-                  ? new Date(profile.createdAt).toLocaleDateString('ru-RU')
-                  : '—'}
+                {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('ru-RU') : '—'}
               </span>
             </div>
           </div>

@@ -97,6 +97,12 @@
 }
 
 @media (max-width: 768px) {
+  .transactions-table-container {
+    overflow-x: auto;
+  }
+
+  .transactions-table th:nth-child(3),
+  .transactions-table td:nth-child(3),
   .transactions-table th:nth-child(4),
   .transactions-table td:nth-child(4) {
     display: none;
@@ -104,7 +110,8 @@
 
   .transactions-table th,
   .transactions-table td {
-    padding: 10px 12px;
-    font-size: 13px;
+    padding: 10px 8px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 }

@@ -63,6 +63,33 @@
   font-size: 14px;
 }
 
+.lang-switch {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.lang-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.lang-btn.active {
+  background: var(--primary);
+  color: var(--text-white);
+}
+
+.lang-btn:hover:not(.active) {
+  background: var(--bg-main);
+}
+
 @media (max-width: 768px) {
   .header {
     padding: 0 16px;

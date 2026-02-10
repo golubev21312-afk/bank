@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import Layout from '../../components/Layout/Layout';
 import Loader from '../../components/UI/Loader';
+import { useLang } from '../../context/LangContext';
 import { transactionService } from '../../services/transactionService';
 import { Transaction } from '../../types';
 import './Transactions.css';
 
 const Transactions: React.FC = () => {
+  const { t } = useLang();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [filtered, setFiltered] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,10 +48,10 @@ const Transactions: React.FC = () => {
   };
 
   return (
-    <Layout title="Transactions">
+    <Layout title={t('nav.transactions')}>
       <div className="transactions-header">
         <h2 style={{ fontSize: '18px', fontWeight: 700 }}>
-          Transaction History ({filtered.length})
+          {t('tx.title')} ({filtered.length})
         </h2>
         <div className="transactions-filters">
           <select
@@ -57,11 +59,11 @@ const Transactions: React.FC = () => {
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
           >
-            <option value="ALL">All types</option>
-            <option value="DEPOSIT">Deposits</option>
-            <option value="WITHDRAWAL">Withdrawals</option>
-            <option value="TRANSFER_IN">Transfers In</option>
-            <option value="TRANSFER_OUT">Transfers Out</option>
+            <option value="ALL">{t('tx.allTypes')}</option>
+            <option value="DEPOSIT">{t('tx.deposits')}</option>
+            <option value="WITHDRAWAL">{t('tx.withdrawals')}</option>
+            <option value="TRANSFER_IN">{t('tx.transfersIn')}</option>
+            <option value="TRANSFER_OUT">{t('tx.transfersOut')}</option>
           </select>
         </div>
       </div>
@@ -69,26 +71,19 @@ const Transactions: React.FC = () => {
       {loading ? (
         <Loader />
       ) : filtered.length === 0 ? (
-        <div
-          className="empty-state"
-          style={{
-            background: 'var(--bg-card)',
-            borderRadius: 'var(--radius-md)',
-            padding: '48px',
-          }}
-        >
-          No transactions found
+        <div className="empty-state" style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: '48px' }}>
+          {t('tx.empty')}
         </div>
       ) : (
         <div className="transactions-table-container">
           <table className="transactions-table">
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Description</th>
-                <th>Account</th>
-                <th>Amount</th>
+                <th>{t('tx.date')}</th>
+                <th>{t('tx.type')}</th>
+                <th>{t('tx.desc')}</th>
+                <th>{t('tx.account')}</th>
+                <th>{t('tx.amount')}</th>
               </tr>
             </thead>
             <tbody>
@@ -105,9 +100,7 @@ const Transactions: React.FC = () => {
                   <td>
                     <span
                       className={`tx-table-amount ${
-                        tx.type === 'DEPOSIT' || tx.type === 'TRANSFER_IN'
-                          ? 'positive'
-                          : 'negative'
+                        tx.type === 'DEPOSIT' || tx.type === 'TRANSFER_IN' ? 'positive' : 'negative'
                       }`}
                     >
                       {formatAmount(tx.amount, tx.type)} ₽

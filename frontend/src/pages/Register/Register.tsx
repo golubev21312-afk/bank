@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { useLang } from '../../context/LangContext';
 import Input from '../../components/UI/Input';
 import Button from '../../components/UI/Button';
 import './Register.css';
@@ -16,6 +17,7 @@ const Register: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
+  const { t, lang, setLang } = useLang();
   const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -30,7 +32,7 @@ const Register: React.FC = () => {
       await register(form);
       navigate('/dashboard');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Registration failed');
+      setError(err.response?.data?.error || t('auth.reg_error'));
     } finally {
       setLoading(false);
     }
@@ -39,15 +41,19 @@ const Register: React.FC = () => {
   return (
     <div className="register-page">
       <div className="register-card">
+        <div className="login-lang">
+          <button className={lang === 'ru' ? 'active' : ''} onClick={() => setLang('ru')}>RU</button>
+          <button className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
+        </div>
         <div className="register-logo">
           Neo<span>Bank</span>
         </div>
-        <p className="register-subtitle">Create a new account</p>
+        <p className="register-subtitle">{t('auth.register.subtitle')}</p>
         <form className="register-form" onSubmit={handleSubmit}>
           {error && <div className="register-error">{error}</div>}
           <div className="register-row">
             <Input
-              label="First Name"
+              label={t('field.firstName')}
               name="firstName"
               placeholder="John"
               value={form.firstName}
@@ -55,7 +61,7 @@ const Register: React.FC = () => {
               required
             />
             <Input
-              label="Last Name"
+              label={t('field.lastName')}
               name="lastName"
               placeholder="Doe"
               value={form.lastName}
@@ -64,7 +70,7 @@ const Register: React.FC = () => {
             />
           </div>
           <Input
-            label="Email"
+            label={t('field.email')}
             name="email"
             type="email"
             placeholder="your@email.com"
@@ -73,7 +79,7 @@ const Register: React.FC = () => {
             required
           />
           <Input
-            label="Phone"
+            label={t('field.phone')}
             name="phone"
             type="tel"
             placeholder="+7 (999) 123-45-67"
@@ -81,21 +87,21 @@ const Register: React.FC = () => {
             onChange={handleChange}
           />
           <Input
-            label="Password"
+            label={t('field.password')}
             name="password"
             type="password"
-            placeholder="Min 6 characters"
+            placeholder={t('field.password.min')}
             value={form.password}
             onChange={handleChange}
             required
             minLength={6}
           />
           <Button type="submit" fullWidth size="lg" disabled={loading}>
-            {loading ? 'Creating account...' : 'Create Account'}
+            {loading ? t('auth.register.loading') : t('auth.register')}
           </Button>
         </form>
         <div className="register-footer">
-          Already have an account? <Link to="/login">Sign In</Link>
+          {t('auth.has_account')} <Link to="/login">{t('auth.login')}</Link>
         </div>
       </div>
     </div>

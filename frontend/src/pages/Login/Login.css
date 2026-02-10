@@ -65,3 +65,27 @@
 .login-footer a:hover {
   text-decoration: underline;
 }
+
+.login-lang {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.login-lang button {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.login-lang button.active {
+  background: var(--primary);
+  color: var(--text-white);
+  border-color: var(--primary);
+}

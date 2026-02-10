@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { useLang } from '../../context/LangContext';
 import './Sidebar.css';
 
 interface SidebarProps {
@@ -8,18 +9,19 @@ interface SidebarProps {
   onClose: () => void;
 }
 
-const navItems = [
-  { path: '/dashboard', label: 'Dashboard', icon: '📊' },
-  { path: '/accounts', label: 'Accounts', icon: '🏦' },
-  { path: '/transactions', label: 'Transactions', icon: '📋' },
-  { path: '/transfer', label: 'Transfer', icon: '💸' },
-  { path: '/cards', label: 'Cards', icon: '💳' },
-  { path: '/profile', label: 'Profile', icon: '👤' },
-];
-
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { logout } = useAuth();
+  const { t } = useLang();
   const navigate = useNavigate();
+
+  const navItems = [
+    { path: '/dashboard', label: t('nav.dashboard'), icon: '📊' },
+    { path: '/accounts', label: t('nav.accounts'), icon: '🏦' },
+    { path: '/transactions', label: t('nav.transactions'), icon: '📋' },
+    { path: '/transfer', label: t('nav.transfer'), icon: '💸' },
+    { path: '/cards', label: t('nav.cards'), icon: '💳' },
+    { path: '/profile', label: t('nav.profile'), icon: '👤' },
+  ];
 
   const handleLogout = () => {
     logout();
@@ -49,7 +51,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         <div className="sidebar-footer">
           <button className="sidebar-logout" onClick={handleLogout}>
             <span className="sidebar-link-icon">🚪</span>
-            Log out
+            {t('nav.logout')}
           </button>
         </div>
       </aside>
