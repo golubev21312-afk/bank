@@ -5,7 +5,7 @@
 ## Стек технологий
 
 - **Frontend:** React 18, TypeScript, Vite, React Router, Axios, CSS
-- **Backend:** Java 17, Spring Boot 3, Spring Security, Spring Data JPA, JWT
+- **Backend:** Node.js, Express, TypeScript, JWT, bcrypt
 - **БД:** PostgreSQL
 
 ## Возможности
@@ -21,26 +21,26 @@
 ## Запуск
 
 ### Требования
-- Java 17+
 - Node.js 18+
 - PostgreSQL
 
 ### 1. База данных
 
-```sql
-CREATE DATABASE neobank;
-```
+Создайте базу данных `neobank` в PostgreSQL (pgAdmin или psql).
 
-Параметры подключения по умолчанию (`backend/src/main/resources/application.yml`):
+Параметры подключения по умолчанию (`backend/src/config/database.ts`):
 - Host: `localhost:5432`
 - User: `postgres`
 - Password: `postgres`
+
+Таблицы создаются автоматически при первом запуске.
 
 ### 2. Backend
 
 ```bash
 cd backend
-mvn spring-boot:run
+npm install
+npm run dev
 ```
 
 Сервер запустится на `http://localhost:8080`.
@@ -78,17 +78,13 @@ npm run dev
 
 ```
 bank/
-├── backend/          # Spring Boot API
-│   ├── src/main/java/com/neobank/
-│   │   ├── auth/       # Авторизация
-│   │   ├── user/       # Пользователи
-│   │   ├── account/    # Счета
-│   │   ├── transaction/# Транзакции
-│   │   ├── card/       # Карты
-│   │   ├── config/     # Конфигурация
-│   │   ├── security/   # JWT
-│   │   └── exception/  # Обработка ошибок
-│   └── pom.xml
+├── backend/          # Express API
+│   ├── src/
+│   │   ├── index.ts        # Точка входа
+│   │   ├── config/          # Подключение к БД
+│   │   ├── middleware/      # JWT, обработка ошибок
+│   │   └── routes/          # auth, users, accounts, transactions, cards
+│   └── package.json
 ├── frontend/         # React SPA
 │   ├── src/
 │   │   ├── pages/      # 8 страниц

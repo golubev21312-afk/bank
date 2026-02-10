@@ -1,0 +1,29 @@
+import { Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
+
+const JWT_SECRET = 'NeoBank2024SecretKeyForJWTTokenGenerationMustBeAtLeast256BitsLong!!';
+const JWT_EXPIRATION = '24h';
+
+export { JWT_SECRET, JWT_EXPIRATION };
+
+export interface AuthRequest extends Request {
+  userId?: number;
+  userEmail?: string;
+}
+
+export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'No token provided' });
+  }
+
+  const token = header.substring(7);
+  try {
+    const payload = jwt.verify(token, JWT_SECRET) as { email: string; userId: number };
+    req.userId = payload.userId;
+    req.userEmail = payload.email;
+    next();
+  } catch {
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+}

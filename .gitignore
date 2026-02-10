@@ -1,8 +1,6 @@
 # Backend
-backend/target/
-backend/.mvn/
-backend/*.iml
-backend/.idea/
+backend/node_modules/
+backend/dist/
 
 # Frontend
 frontend/node_modules/
