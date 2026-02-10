@@ -61,6 +61,80 @@ router.get('/:id', async (req: AuthRequest, res: Response, next) => {
   }
 });
 
+// Close account
+router.put('/:id/close', async (req: AuthRequest, res: Response, next) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const accountId = parseInt(req.params.id);
+    const { transferToAccountId } = req.body;
+
+    const acc = await client.query(
+      'SELECT * FROM accounts WHERE id = $1 AND user_id = $2 FOR UPDATE',
+      [accountId, req.userId]
+    );
+    if (acc.rows.length === 0) throw new AppError(404, 'Account not found');
+    if (acc.rows[0].status === 'CLOSED') throw new AppError(400, 'Account already closed');
+
+    const balance = parseFloat(acc.rows[0].balance);
+
+    if (balance > 0 && !transferToAccountId) {
+      throw new AppError(400, 'Account has positive balance. Provide transferToAccountId to transfer remaining funds.');
+    }
+
+    if (balance > 0 && transferToAccountId) {
+      const targetAcc = await client.query(
+        'SELECT * FROM accounts WHERE id = $1 AND user_id = $2 AND status = $3 FOR UPDATE',
+        [transferToAccountId, req.userId, 'ACTIVE']
+      );
+      if (targetAcc.rows.length === 0) throw new AppError(404, 'Target account not found');
+
+      // Auto currency conversion
+      const fromCurrency = acc.rows[0].currency;
+      const toCurrency = targetAcc.rows[0].currency;
+      let receiveAmount = balance;
+      let rateInfo = '';
+      if (fromCurrency !== toCurrency) {
+        const rateResult = await client.query(
+          'SELECT rate FROM exchange_rates WHERE from_currency = $1 AND to_currency = $2',
+          [fromCurrency, toCurrency]
+        );
+        if (rateResult.rows.length === 0) throw new AppError(400, `Exchange rate not found: ${fromCurrency} → ${toCurrency}`);
+        const rate = parseFloat(rateResult.rows[0].rate);
+        receiveAmount = Math.round(balance * rate * 100) / 100;
+        rateInfo = ` (${fromCurrency}→${toCurrency} @${rate})`;
+      }
+
+      const newTargetBalance = parseFloat(targetAcc.rows[0].balance) + receiveAmount;
+      await client.query('UPDATE accounts SET balance = $1 WHERE id = $2', [newTargetBalance, transferToAccountId]);
+
+      await client.query(
+        `INSERT INTO transactions (account_id, type, amount, balance_after, description)
+         VALUES ($1, 'TRANSFER_OUT', $2, 0, $3)`,
+        [accountId, balance, 'Account closure transfer' + rateInfo]
+      );
+      await client.query(
+        `INSERT INTO transactions (account_id, type, amount, balance_after, description)
+         VALUES ($1, 'TRANSFER_IN', $2, $3, $4)`,
+        [transferToAccountId, receiveAmount, newTargetBalance, 'Transfer from closed account' + rateInfo]
+      );
+    }
+
+    await client.query(
+      'UPDATE accounts SET status = $1, balance = 0 WHERE id = $2',
+      ['CLOSED', accountId]
+    );
+
+    await client.query('COMMIT');
+    res.json({ message: 'Account closed successfully' });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
 function mapAccount(row: any) {
   return {
     id: row.id,
