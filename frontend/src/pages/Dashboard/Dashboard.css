@@ -1,6 +1,6 @@
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 24px;
   margin-bottom: 32px;
 }
@@ -29,6 +29,62 @@
   color: var(--primary);
 }
 
+.stat-card-wide {
+  grid-column: 1 / -1;
+}
+
+.stat-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.currency-switcher {
+  display: flex;
+  gap: 4px;
+}
+
+.currency-btn {
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.currency-btn.active {
+  background: var(--primary);
+  color: var(--text-white);
+  border-color: var(--primary);
+}
+
+.currency-btn:hover:not(.active) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.total-converted {
+  font-size: 32px;
+  margin-bottom: 4px;
+}
+
+.stat-card-breakdown {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.breakdown-item {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
 .dashboard-section {
   background: var(--bg-card);
   border-radius: var(--radius-md);
@@ -51,7 +107,7 @@
 
 .dashboard-actions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 12px;
 }
 
@@ -84,6 +140,121 @@
   font-weight: 500;
 }
 
+/* Salary Widget */
+.salary-widget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.salary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.salary-employer {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.salary-amount {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.salary-none {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* Dashboard Widgets Row */
+.dashboard-widgets-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 0;
+}
+
+.widget-half {
+  margin-bottom: 24px;
+}
+
+.widget-rates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.widget-rate-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.widget-rate-row:last-child {
+  border-bottom: none;
+}
+
+.widget-rate-currency {
+  font-weight: 600;
+}
+
+.widget-rate-value {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.widget-loan {
+  text-align: center;
+}
+
+.widget-loan-amount {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.widget-loan-date {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.widget-loan-remaining {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.widget-portfolio {
+  text-align: center;
+}
+
+.widget-portfolio-total {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.widget-portfolio-stocks {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.widget-portfolio-chip {
+  background: var(--bg-main);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Transactions */
 .tx-list {
   display: flex;
   flex-direction: column;
@@ -144,5 +315,9 @@
 
   .dashboard-actions {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-widgets-row {
+    grid-template-columns: 1fr;
   }
 }

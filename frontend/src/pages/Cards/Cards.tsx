@@ -17,6 +17,7 @@ const Cards: React.FC = () => {
   const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
   const [cardType, setCardType] = useState('VISA');
   const [issuing, setIssuing] = useState(false);
+  const [tab, setTab] = useState<'active' | 'blocked'>('active');
   const { accounts } = useAccounts();
 
   const fetchCards = () => {
@@ -65,45 +66,61 @@ const Cards: React.FC = () => {
         <Button onClick={() => setModalOpen(true)}>{t('card.issue')}</Button>
       </div>
 
-      {cards.length === 0 ? (
-        <div className="empty-state" style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: '48px' }}>
-          {t('card.empty')}
-        </div>
-      ) : (
-        <div className="cards-grid">
-          {cards.map((card) => (
-            <div key={card.id}>
-              <div className={`card-visual ${card.cardType} ${card.status}`}>
-                <div className="card-visual-top">
-                  <span className="card-type-label">{card.cardType}</span>
-                  <span className={`card-status-badge ${card.status}`}>{card.status}</span>
+      <div className="cards-tabs">
+        <button className={`cards-tab ${tab === 'active' ? 'active' : ''}`}
+          onClick={() => setTab('active')}>
+          {t('card.tabActive')} ({cards.filter(c => c.status === 'ACTIVE').length})
+        </button>
+        <button className={`cards-tab ${tab === 'blocked' ? 'active' : ''}`}
+          onClick={() => setTab('blocked')}>
+          {t('card.tabBlocked')} ({cards.filter(c => c.status === 'BLOCKED').length})
+        </button>
+      </div>
+
+      {(() => {
+        const filtered = tab === 'active'
+          ? cards.filter(c => c.status === 'ACTIVE')
+          : cards.filter(c => c.status === 'BLOCKED');
+        return filtered.length === 0 ? (
+          <div className="empty-state" style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: '48px' }}>
+            {tab === 'active' ? t('card.empty') : t('card.tabBlocked')}
+          </div>
+        ) : (
+          <div className="cards-grid">
+            {filtered.map((card) => (
+              <div key={card.id}>
+                <div className={`card-visual ${card.cardType} ${card.status}`}>
+                  <div className="card-visual-top">
+                    <span className="card-type-label">{card.cardType}</span>
+                    <span className={`card-status-badge ${card.status}`}>{card.status}</span>
+                  </div>
+                  <div className="card-number-display">{card.cardNumber}</div>
+                  <div className="card-visual-bottom">
+                    <div>
+                      <div className="card-holder-label">{t('card.holder')}</div>
+                      <div className="card-holder-name">{card.cardHolder}</div>
+                    </div>
+                    <div>
+                      <div className="card-expiry-label">{t('card.expires')}</div>
+                      <div className="card-expiry-value">{card.expiryDate}</div>
+                    </div>
+                  </div>
                 </div>
-                <div className="card-number-display">{card.cardNumber}</div>
-                <div className="card-visual-bottom">
-                  <div>
-                    <div className="card-holder-label">{t('card.holder')}</div>
-                    <div className="card-holder-name">{card.cardHolder}</div>
-                  </div>
-                  <div>
-                    <div className="card-expiry-label">{t('card.expires')}</div>
-                    <div className="card-expiry-value">{card.expiryDate}</div>
-                  </div>
+                <div className="card-footer">
+                  <span className="card-account-link">
+                    {t('card.account')}: ...{card.accountNumber.slice(-4)}
+                  </span>
+                  {card.status === 'ACTIVE' && (
+                    <Button size="sm" variant="danger" onClick={() => handleBlock(card.id)}>
+                      {t('card.block')}
+                    </Button>
+                  )}
                 </div>
               </div>
-              <div className="card-footer">
-                <span className="card-account-link">
-                  {t('card.account')}: ...{card.accountNumber.slice(-4)}
-                </span>
-                {card.status === 'ACTIVE' && (
-                  <Button size="sm" variant="danger" onClick={() => handleBlock(card.id)}>
-                    {t('card.block')}
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        );
+      })()}
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={t('card.issueTitle')}>
         <div className="modal-form">

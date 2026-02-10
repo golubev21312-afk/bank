@@ -26,5 +26,12 @@ export const useAccounts = () => {
     .filter((a) => a.status === 'ACTIVE')
     .reduce((sum, a) => sum + a.balance, 0);
 
-  return { accounts, loading, totalBalance, refetch: fetchAccounts };
+  const balancesByCurrency = accounts
+    .filter((a) => a.status === 'ACTIVE')
+    .reduce<Record<string, number>>((acc, a) => {
+      acc[a.currency] = (acc[a.currency] || 0) + a.balance;
+      return acc;
+    }, {});
+
+  return { accounts, loading, totalBalance, balancesByCurrency, refetch: fetchAccounts };
 };

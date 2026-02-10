@@ -6,6 +6,8 @@ import { transactionService } from '../../services/transactionService';
 import { Transaction } from '../../types';
 import './Transactions.css';
 
+const cs = (c: string) => c === 'RUB' ? '₽' : c === 'USD' ? '$' : c === 'EUR' ? '€' : c;
+
 const Transactions: React.FC = () => {
   const { t } = useLang();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -103,7 +105,7 @@ const Transactions: React.FC = () => {
                         tx.type === 'DEPOSIT' || tx.type === 'TRANSFER_IN' ? 'positive' : 'negative'
                       }`}
                     >
-                      {formatAmount(tx.amount, tx.type)} ₽
+                      {formatAmount(tx.amount, tx.type)} {cs(tx.currency || 'RUB')}
                     </span>
                   </td>
                 </tr>

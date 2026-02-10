@@ -7,15 +7,22 @@ import Loader from '../../components/UI/Loader';
 import { useAccounts } from '../../hooks/useAccounts';
 import { useLang } from '../../context/LangContext';
 import { accountService } from '../../services/accountService';
+import api from '../../api/axios';
 import './Accounts.css';
 
 const Accounts: React.FC = () => {
   const { accounts, loading, refetch } = useAccounts();
   const { t } = useLang();
   const [modalOpen, setModalOpen] = useState(false);
+  const [closeModal, setCloseModal] = useState<number | null>(null);
+  const [transferToId, setTransferToId] = useState<number | null>(null);
   const [accountType, setAccountType] = useState('CHECKING');
   const [currency, setCurrency] = useState('RUB');
   const [creating, setCreating] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
+  const [tab, setTab] = useState<'active' | 'closed'>('active');
   const navigate = useNavigate();
 
   const handleCreate = async () => {
@@ -31,11 +38,42 @@ const Accounts: React.FC = () => {
     }
   };
 
+  const handleClose = async () => {
+    if (closeModal === null) return;
+    setClosing(true);
+    setError('');
+    try {
+      const closeAccount = accounts.find(a => a.id === closeModal);
+      const body: any = {};
+      if (closeAccount && closeAccount.balance > 0) {
+        if (!transferToId) {
+          setError(t('acc.closeInfo'));
+          setClosing(false);
+          return;
+        }
+        body.transferToAccountId = transferToId;
+      }
+      await api.put(`/accounts/${closeModal}/close`, body);
+      setCloseModal(null);
+      setTransferToId(null);
+      refetch();
+      setSuccess(t('acc.closed'));
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.error || t('tr.error'));
+    } finally {
+      setClosing(false);
+    }
+  };
+
   const formatNumber = (num: string) => {
     return num.replace(/(.{4})/g, '$1 ').trim();
   };
 
   if (loading) return <Layout title={t('nav.accounts')}><Loader /></Layout>;
+
+  const closingAccount = accounts.find(a => a.id === closeModal);
+  const otherActive = accounts.filter(a => a.id !== closeModal && a.status === 'ACTIVE');
 
   return (
     <Layout title={t('nav.accounts')}>
@@ -44,37 +82,61 @@ const Accounts: React.FC = () => {
         <Button onClick={() => setModalOpen(true)}>{t('acc.new')}</Button>
       </div>
 
-      {accounts.length === 0 ? (
-        <div className="empty-state" style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: '48px' }}>
-          {t('acc.empty')}
-        </div>
-      ) : (
-        <div className="accounts-grid">
-          {accounts.map((acc) => (
-            <div key={acc.id} className="account-card">
-              <div className="account-card-top">
-                <span className={`account-type-badge ${acc.accountType}`}>
-                  {acc.accountType === 'CHECKING' ? t('acc.type.checking') : t('acc.type.savings')}
-                </span>
-                <span className={`account-status ${acc.status}`}>{acc.status}</span>
-              </div>
-              <div className="account-balance">
-                {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency === 'USD' ? '$' : '€'}
-              </div>
-              <div className="account-number">{formatNumber(acc.accountNumber)}</div>
-              <div className="account-actions">
-                <Button size="sm" onClick={() => navigate('/transfer')}>
-                  {t('acc.transfer')}
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => navigate('/transactions')}>
-                  {t('acc.history')}
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="accounts-tabs">
+        <button className={`accounts-tab ${tab === 'active' ? 'active' : ''}`}
+          onClick={() => setTab('active')}>
+          {t('acc.tabActive')} ({accounts.filter(a => a.status === 'ACTIVE').length})
+        </button>
+        <button className={`accounts-tab ${tab === 'closed' ? 'active' : ''}`}
+          onClick={() => setTab('closed')}>
+          {t('acc.tabClosed')} ({accounts.filter(a => a.status === 'CLOSED').length})
+        </button>
+      </div>
 
+      {success && <div className="transfer-success" style={{ marginBottom: 16 }}>{success}</div>}
+
+      {(() => {
+        const filtered = tab === 'active'
+          ? accounts.filter(a => a.status === 'ACTIVE')
+          : accounts.filter(a => a.status === 'CLOSED');
+        return filtered.length === 0 ? (
+          <div className="empty-state" style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: '48px' }}>
+            {tab === 'active' ? t('acc.empty') : t('acc.tabClosed')}
+          </div>
+        ) : (
+          <div className="accounts-grid">
+            {filtered.map((acc) => (
+              <div key={acc.id} className={`account-card ${acc.status === 'CLOSED' ? 'closed' : ''}`}>
+                <div className="account-card-top">
+                  <span className={`account-type-badge ${acc.accountType}`}>
+                    {acc.accountType === 'CHECKING' ? t('acc.type.checking') : t('acc.type.savings')}
+                  </span>
+                  <span className={`account-status ${acc.status}`}>{acc.status}</span>
+                </div>
+                <div className="account-balance">
+                  {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency === 'USD' ? '$' : '€'}
+                </div>
+                <div className="account-number">{formatNumber(acc.accountNumber)}</div>
+                {acc.status === 'ACTIVE' && (
+                  <div className="account-actions">
+                    <Button size="sm" onClick={() => navigate('/payments')}>
+                      {t('acc.transfer')}
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => navigate('/transactions')}>
+                      {t('acc.history')}
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => setCloseModal(acc.id)}>
+                      {t('acc.close')}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+      })()}
+
+      {/* Create Account Modal */}
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={t('acc.create')}>
         <div className="modal-form">
           <div className="select-group">
@@ -94,6 +156,42 @@ const Accounts: React.FC = () => {
           </div>
           <Button onClick={handleCreate} fullWidth disabled={creating}>
             {creating ? t('acc.creating') : t('acc.create')}
+          </Button>
+        </div>
+      </Modal>
+
+      {/* Close Account Modal */}
+      <Modal isOpen={closeModal !== null} onClose={() => { setCloseModal(null); setError(''); }} title={t('acc.closeTitle')}>
+        <div className="modal-form">
+          {error && <div className="transfer-error">{error}</div>}
+          {closingAccount && closingAccount.balance > 0 ? (
+            <>
+              <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
+                {t('acc.closeInfo')}
+              </p>
+              <p style={{ fontSize: 14, fontWeight: 600 }}>
+                {t('loan.remaining')}: {closingAccount.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {closingAccount.currency}
+              </p>
+              {otherActive.map(acc => (
+                <div key={acc.id}
+                  className={`account-select-item ${transferToId === acc.id ? 'selected' : ''}`}
+                  onClick={() => setTransferToId(acc.id)}>
+                  <div className="account-select-info">
+                    <span className="account-select-number">...{acc.accountNumber.slice(-4)}</span>
+                    <span className="account-select-balance">
+                      {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
+              {t('acc.closeNoBalance')}
+            </p>
+          )}
+          <Button onClick={handleClose} fullWidth disabled={closing}>
+            {closing ? t('tr.processing') : t('acc.closeConfirm')}
           </Button>
         </div>
       </Modal>
