@@ -30,7 +30,14 @@
   background: var(--bg-card);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
+
+.description-cell {
+  max-width: 150px;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .transactions-table {

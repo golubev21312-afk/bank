@@ -146,6 +146,47 @@ export async function initDatabase() {
     await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) DEFAULT 'user'`);
     await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_blocked BOOLEAN DEFAULT false`);
 
+    // Add nickname column to accounts
+    await client.query(`ALTER TABLE accounts ADD COLUMN IF NOT EXISTS nickname VARCHAR(100)`);
+
+    // Chat messages table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS chat_messages (
+        id BIGSERIAL PRIMARY KEY,
+        user_id BIGINT REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+        sender_role VARCHAR(20) NOT NULL,
+        sender_id BIGINT REFERENCES users(id) NOT NULL,
+        message TEXT NOT NULL,
+        is_read BOOLEAN DEFAULT false,
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+
+    // Transfer templates table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS transfer_templates (
+        id BIGSERIAL PRIMARY KEY,
+        user_id BIGINT REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+        name VARCHAR(100) NOT NULL,
+        to_account_number VARCHAR(20) NOT NULL,
+        amount DECIMAL(15,2),
+        description VARCHAR(255),
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+
+    // Announcements table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS announcements (
+        id BIGSERIAL PRIMARY KEY,
+        admin_id BIGINT REFERENCES users(id) NOT NULL,
+        title VARCHAR(200) NOT NULL,
+        message TEXT NOT NULL,
+        is_active BOOLEAN DEFAULT true,
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+
     // Add unique constraint for existing DBs (safe if already exists)
     await client.query(`
       CREATE UNIQUE INDEX IF NOT EXISTS exchange_rates_pair_idx

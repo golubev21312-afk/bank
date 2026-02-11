@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout/Layout';
 import Loader from '../../components/UI/Loader';
+import Input from '../../components/UI/Input';
+import Button from '../../components/UI/Button';
 import { useAuth } from '../../hooks/useAuth';
 import { useLang } from '../../context/LangContext';
 import { adminService } from '../../services/adminService';
-import { AdminUser, AdminStats, AdminTransactionsResponse } from '../../types';
+import { AdminUser, AdminStats, AdminTransactionsResponse, Announcement } from '../../types';
+import api from '../../api/axios';
 import './Admin.css';
 
 const Admin: React.FC = () => {
   const { user } = useAuth();
   const { t } = useLang();
-  const [tab, setTab] = useState<'users' | 'stats' | 'transactions'>('users');
+  const [tab, setTab] = useState<'users' | 'stats' | 'transactions' | 'announcements'>('users');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [txData, setTxData] = useState<AdminTransactionsResponse | null>(null);
@@ -19,6 +22,9 @@ const Admin: React.FC = () => {
   const [userDetails, setUserDetails] = useState<any>(null);
   const [search, setSearch] = useState('');
   const [txPage, setTxPage] = useState(1);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [annTitle, setAnnTitle] = useState('');
+  const [annMessage, setAnnMessage] = useState('');
   const isAdmin = user?.role === 'admin';
 
   const loadTransactions = useCallback(async () => {
@@ -41,6 +47,9 @@ const Admin: React.FC = () => {
         } else if (tab === 'stats') {
           const data = await adminService.getStats();
           setStats(data);
+        } else if (tab === 'announcements') {
+          const data = await adminService.getAnnouncements();
+          setAnnouncements(data);
         } else {
           await loadTransactions();
         }
@@ -99,14 +108,74 @@ const Admin: React.FC = () => {
     }
   };
 
+  const handleDelete = async (userId: number) => {
+    if (!window.confirm(t('admin.deleteConfirm'))) return;
+    try {
+      await adminService.deleteUser(userId);
+      setUsers(users.filter(u => u.id !== userId));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleReverse = async (txId: number) => {
+    if (!window.confirm(t('admin.reverseConfirm'))) return;
+    try {
+      await adminService.reverseTransaction(txId);
+      loadTransactions();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleExportCsv = async () => {
+    try {
+      const response = await api.get('/admin/transactions/export', {
+        params: search ? { search } : {},
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'transactions.csv');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleCreateAnnouncement = async () => {
+    if (!annTitle || !annMessage) return;
+    try {
+      const ann = await adminService.createAnnouncement(annTitle, annMessage);
+      setAnnouncements([ann, ...announcements]);
+      setAnnTitle('');
+      setAnnMessage('');
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteAnnouncement = async (id: number) => {
+    try {
+      await adminService.deleteAnnouncement(id);
+      setAnnouncements(announcements.map(a => a.id === id ? { ...a, isActive: false } : a));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const renderUsers = () => (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="table-wrapper">
       <table className="admin-table">
         <thead>
           <tr>
             <th>{t('admin.email')}</th>
             <th>{t('admin.name')}</th>
-            <th>{t('admin.phone')}</th>
+            <th className="col-phone">{t('admin.phone')}</th>
             <th>{t('admin.accountsCount')}</th>
             <th>{t('admin.totalBalance')}</th>
             <th>{t('admin.role')}</th>
@@ -122,7 +191,7 @@ const Admin: React.FC = () => {
                   {u.isBlocked && <span className="admin-blocked-badge" style={{ marginLeft: 8 }}>{t('admin.blocked')}</span>}
                 </td>
                 <td>{u.firstName} {u.lastName}</td>
-                <td>{u.phone || '—'}</td>
+                <td className="col-phone">{u.phone || '\u2014'}</td>
                 <td>{u.accountsCount}</td>
                 <td>{u.totalBalance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })}</td>
                 <td>
@@ -138,6 +207,9 @@ const Admin: React.FC = () => {
                     </button>
                     <button onClick={() => handleExpand(u.id)}>
                       {t('admin.details')}
+                    </button>
+                    <button className="danger" onClick={() => handleDelete(u.id)} style={{ color: '#dc3545' }}>
+                      {t('admin.delete')}
                     </button>
                   </div>
                 </td>
@@ -182,7 +254,7 @@ const Admin: React.FC = () => {
                       </div>
                     )}
                     {!userDetails.accounts?.length && !userDetails.loans?.length && !userDetails.cards?.length && (
-                      <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>—</p>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{'\u2014'}</p>
                     )}
                   </td>
                 </tr>
@@ -200,12 +272,12 @@ const Admin: React.FC = () => {
       { label: t('admin.totalUsers'), value: stats.totalUsers },
       { label: t('admin.totalAccounts'), value: stats.totalAccounts },
       { label: t('admin.activeAccounts'), value: stats.activeAccounts },
-      { label: t('admin.systemBalance'), value: stats.systemBalance.toLocaleString('ru-RU', { minimumFractionDigits: 2 }) + ' ₽' },
+      { label: t('admin.systemBalance'), value: stats.systemBalance.toLocaleString('ru-RU', { minimumFractionDigits: 2 }) + ' \u20bd' },
       { label: t('admin.totalTransactions'), value: stats.totalTransactions },
-      { label: t('admin.transactionVolume'), value: stats.transactionVolume.toLocaleString('ru-RU', { minimumFractionDigits: 2 }) + ' ₽' },
+      { label: t('admin.transactionVolume'), value: stats.transactionVolume.toLocaleString('ru-RU', { minimumFractionDigits: 2 }) + ' \u20bd' },
       { label: t('admin.totalLoans'), value: stats.totalLoans },
       { label: t('admin.activeLoans'), value: stats.activeLoans },
-      { label: t('admin.loanVolume'), value: stats.loanVolume.toLocaleString('ru-RU', { minimumFractionDigits: 2 }) + ' ₽' },
+      { label: t('admin.loanVolume'), value: stats.loanVolume.toLocaleString('ru-RU', { minimumFractionDigits: 2 }) + ' \u20bd' },
     ];
     return (
       <div className="admin-stats-grid">
@@ -225,13 +297,19 @@ const Admin: React.FC = () => {
 
     return (
       <>
-        <input
-          className="admin-search"
-          placeholder={t('admin.search')}
-          value={search}
-          onChange={e => { setSearch(e.target.value); setTxPage(1); }}
-        />
-        <div style={{ overflowX: 'auto' }}>
+        <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+          <input
+            className="admin-search"
+            placeholder={t('admin.search')}
+            value={search}
+            onChange={e => { setSearch(e.target.value); setTxPage(1); }}
+            style={{ marginBottom: 0 }}
+          />
+          <Button size="sm" variant="secondary" onClick={handleExportCsv}>
+            {t('admin.exportCsv')}
+          </Button>
+        </div>
+        <div className="table-wrapper">
           <table className="admin-table">
             <thead>
               <tr>
@@ -241,7 +319,8 @@ const Admin: React.FC = () => {
                 <th>{t('tx.type')}</th>
                 <th>{t('tx.amount')}</th>
                 <th>{t('tx.desc')}</th>
-                <th>{t('tx.date')}</th>
+                <th className="col-created">{t('tx.date')}</th>
+                <th>{t('admin.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -254,8 +333,17 @@ const Admin: React.FC = () => {
                   <td style={{ color: tx.type.includes('IN') || tx.type === 'DEPOSIT' ? 'var(--success)' : 'var(--danger, #dc3545)' }}>
                     {tx.type.includes('IN') || tx.type === 'DEPOSIT' ? '+' : '-'}{tx.amount.toLocaleString('ru-RU', { minimumFractionDigits: 2 })}
                   </td>
-                  <td>{tx.description || '—'}</td>
-                  <td>{new Date(tx.createdAt).toLocaleString('ru-RU')}</td>
+                  <td>{tx.description || '\u2014'}</td>
+                  <td className="col-created">{new Date(tx.createdAt).toLocaleString('ru-RU')}</td>
+                  <td>
+                    <div className="admin-actions">
+                      {!(tx.description && tx.description.includes('Reversal')) && (
+                        <button className="danger" onClick={() => handleReverse(tx.id)}>
+                          {t('admin.reverse')}
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -272,6 +360,61 @@ const Admin: React.FC = () => {
     );
   };
 
+  const renderAnnouncements = () => (
+    <div>
+      <div style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: 24, marginBottom: 24, boxShadow: 'var(--shadow-sm)' }}>
+        <h3 style={{ marginBottom: 16, fontSize: 16 }}>{t('announce.new')}</h3>
+        <div className="modal-form">
+          <Input label={t('announce.titleLabel')} value={annTitle} onChange={e => setAnnTitle(e.target.value)} />
+          <div className="select-group">
+            <label className="select-label">{t('announce.messageLabel')}</label>
+            <textarea
+              className="select-field"
+              rows={3}
+              value={annMessage}
+              onChange={e => setAnnMessage(e.target.value)}
+              style={{ resize: 'vertical' }}
+            />
+          </div>
+          <Button onClick={handleCreateAnnouncement} disabled={!annTitle || !annMessage}>
+            {t('announce.publish')}
+          </Button>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {announcements.map(ann => (
+          <div key={ann.id} style={{
+            background: ann.isActive ? 'var(--bg-card)' : 'var(--bg-secondary, #f8f9fa)',
+            borderRadius: 'var(--radius-md)',
+            padding: '16px 20px',
+            boxShadow: 'var(--shadow-sm)',
+            opacity: ann.isActive ? 1 : 0.6,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 12,
+          }}>
+            <div>
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>{ann.title}</div>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{ann.message}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 4 }}>
+                {new Date(ann.createdAt).toLocaleString('ru-RU')}
+              </div>
+            </div>
+            {ann.isActive && (
+              <button
+                onClick={() => handleDeleteAnnouncement(ann.id)}
+                style={{ background: 'none', border: 'none', color: '#dc3545', cursor: 'pointer', fontSize: 18, flexShrink: 0 }}
+              >
+                &times;
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <Layout title={t('nav.admin')}>
       <div className="admin-tabs">
@@ -284,6 +427,9 @@ const Admin: React.FC = () => {
         <button className={`admin-tab ${tab === 'transactions' ? 'active' : ''}`} onClick={() => setTab('transactions')}>
           {t('admin.transactions')}
         </button>
+        <button className={`admin-tab ${tab === 'announcements' ? 'active' : ''}`} onClick={() => setTab('announcements')}>
+          {t('announce.title')}
+        </button>
       </div>
 
       {loading ? <Loader /> : (
@@ -291,6 +437,7 @@ const Admin: React.FC = () => {
           {tab === 'users' && renderUsers()}
           {tab === 'stats' && renderStats()}
           {tab === 'transactions' && renderTransactions()}
+          {tab === 'announcements' && renderAnnouncements()}
         </>
       )}
     </Layout>

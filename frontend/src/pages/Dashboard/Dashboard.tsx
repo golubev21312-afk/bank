@@ -11,7 +11,7 @@ import { transactionService } from '../../services/transactionService';
 import { exchangeService } from '../../services/exchangeService';
 import { loanService } from '../../services/loanService';
 import { stockService } from '../../services/stockService';
-import { Transaction, ExchangeRate, Loan, UserStock, SalaryProject } from '../../types';
+import { Transaction, ExchangeRate, Loan, UserStock, SalaryProject, Announcement } from '../../types';
 import api from '../../api/axios';
 import './Dashboard.css';
 
@@ -28,6 +28,10 @@ const Dashboard: React.FC = () => {
   const [salaryForm, setSalaryForm] = useState({ employerName: '', salaryAmount: '', payDay: '10', accountId: '' });
   const [salarySubmitting, setSalarySubmitting] = useState(false);
   const [viewCurrency, setViewCurrency] = useState('RUB');
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [dismissedAnn, setDismissedAnn] = useState<number[]>(() => {
+    try { return JSON.parse(localStorage.getItem('dismissedAnnouncements') || '[]'); } catch { return []; }
+  });
 
   useEffect(() => {
     transactionService.getRecentTransactions().then(setRecentTx).catch(() => {}).finally(() => setTxLoading(false));
@@ -35,7 +39,16 @@ const Dashboard: React.FC = () => {
     loanService.getLoans().then(setLoans).catch(() => {});
     stockService.getPortfolio().then(setPortfolio).catch(() => {});
     api.get('/salary').then(r => setSalary(r.data)).catch(() => {});
+    api.get('/announcements/active').then(r => setAnnouncements(r.data || [])).catch(() => {});
   }, []);
+
+  const dismissAnnouncement = (id: number) => {
+    const newDismissed = [...dismissedAnn, id];
+    setDismissedAnn(newDismissed);
+    localStorage.setItem('dismissedAnnouncements', JSON.stringify(newDismissed));
+  };
+
+  const visibleAnnouncements = announcements.filter(a => !dismissedAnn.includes(a.id));
 
   const formatAmount = (amount: number, type: string) => {
     const sign = type === 'DEPOSIT' || type === 'TRANSFER_IN' ? '+' : '-';
@@ -111,6 +124,15 @@ const Dashboard: React.FC = () => {
 
   return (
     <Layout title={t('nav.dashboard')}>
+      {visibleAnnouncements.map(ann => (
+        <div key={ann.id} style={{ background: '#fff3cd', color: '#856404', border: '1px solid #ffc107', borderRadius: 'var(--radius-md)', padding: '12px 16px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+          <div>
+            <div style={{ fontWeight: 700, marginBottom: 4 }}>{ann.title}</div>
+            <div style={{ fontSize: 13 }}>{ann.message}</div>
+          </div>
+          <button onClick={() => dismissAnnouncement(ann.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: '#856404', flexShrink: 0 }}>✕</button>
+        </div>
+      ))}
       <div className="dashboard-grid">
         <div className="stat-card stat-card-wide">
           <div className="stat-card-top-row">

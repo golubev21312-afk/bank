@@ -211,6 +211,24 @@ router.post('/:id/accrue-interest', async (req: AuthRequest, res: Response, next
   }
 });
 
+// PUT /:id/nickname — set account nickname
+router.put('/:id/nickname', async (req: AuthRequest, res: Response, next) => {
+  try {
+    const { nickname } = req.body;
+    if (nickname && nickname.length > 100) {
+      throw new AppError(400, 'Nickname too long (max 100)');
+    }
+    const result = await pool.query(
+      'UPDATE accounts SET nickname = $1 WHERE id = $2 AND user_id = $3 RETURNING *',
+      [nickname || null, req.params.id, req.userId]
+    );
+    if (result.rows.length === 0) throw new AppError(404, 'Account not found');
+    res.json(mapAccount(result.rows[0]));
+  } catch (err) {
+    next(err);
+  }
+});
+
 function mapAccount(row: any) {
   return {
     id: row.id,
@@ -219,6 +237,7 @@ function mapAccount(row: any) {
     balance: parseFloat(row.balance),
     currency: row.currency,
     status: row.status,
+    nickname: row.nickname || null,
     createdAt: row.created_at,
   };
 }

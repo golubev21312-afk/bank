@@ -24,6 +24,8 @@ const Loans: React.FC = () => {
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [payModalLoan, setPayModalLoan] = useState<Loan | null>(null);
+  const [payAmount, setPayAmount] = useState('');
 
   const fetchLoans = async () => {
     try {
@@ -63,17 +65,46 @@ const Loans: React.FC = () => {
     }
   };
 
-  const handlePay = async (loanId: number) => {
+  const openPayModal = (loan: Loan) => {
+    setPayModalLoan(loan);
+    setPayAmount(loan.monthlyPayment.toFixed(2));
+    setError('');
+  };
+
+  const handlePay = async () => {
+    if (!payModalLoan) return;
+    const amt = parseFloat(payAmount);
+    if (!amt || amt <= 0) return;
     setPaying(true);
     setError('');
     try {
-      await loanService.payLoan(loanId);
+      await loanService.payLoan(payModalLoan.id, amt);
+      setPayModalLoan(null);
+      setPayAmount('');
       fetchLoans();
       refetchAccounts();
-      if (detailLoan) {
-        const updated = await loanService.getLoan(loanId);
+      if (detailLoan && detailLoan.id === payModalLoan.id) {
+        const updated = await loanService.getLoan(payModalLoan.id);
         setDetailLoan(updated);
       }
+      setSuccess(t('loan.paymentSuccess'));
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.error || t('tr.error'));
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  const handlePayoff = async (loan: Loan) => {
+    if (!window.confirm(t('loan.payoffConfirm'))) return;
+    setPaying(true);
+    setError('');
+    try {
+      await loanService.payoffLoan(loan.id);
+      setPayModalLoan(null);
+      fetchLoans();
+      refetchAccounts();
       setSuccess(t('loan.paymentSuccess'));
       setTimeout(() => setSuccess(''), 3000);
     } catch (err: any) {
@@ -108,7 +139,7 @@ const Loans: React.FC = () => {
       </div>
 
       {success && <div className="transfer-success" style={{ marginBottom: 16 }}>{success}</div>}
-      {error && <div className="transfer-error" style={{ marginBottom: 16 }}>{error}</div>}
+      {error && !payModalLoan && <div className="transfer-error" style={{ marginBottom: 16 }}>{error}</div>}
 
       {loans.length === 0 ? (
         <div className="empty-state" style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', padding: '48px' }}>
@@ -139,7 +170,7 @@ const Loans: React.FC = () => {
               </div>
               <div className="loan-actions">
                 {loan.status === 'ACTIVE' && (
-                  <Button size="sm" onClick={() => handlePay(loan.id)} disabled={paying}>
+                  <Button size="sm" onClick={() => openPayModal(loan)} disabled={paying}>
                     {t('loan.pay')}
                   </Button>
                 )}
@@ -198,6 +229,37 @@ const Loans: React.FC = () => {
             {creating ? t('tr.processing') : t('loan.create')}
           </Button>
         </div>
+      </Modal>
+
+      {/* Pay Modal */}
+      <Modal isOpen={!!payModalLoan} onClose={() => { setPayModalLoan(null); setError(''); }} title={t('loan.pay')}>
+        {payModalLoan && (
+          <div className="modal-form">
+            {error && <div className="transfer-error">{error}</div>}
+            <div className="loan-calculator">
+              <div className="loan-calc-label">{t('loan.monthly')}:</div>
+              <div className="loan-calc-value">{payModalLoan.monthlyPayment.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {loanCurrency(payModalLoan)}</div>
+              <div className="loan-calc-label">{t('loan.remaining')}:</div>
+              <div className="loan-calc-value">{payModalLoan.remainingAmount.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {loanCurrency(payModalLoan)}</div>
+            </div>
+            <Input label={t('field.amount')} type="number" min="0.01" step="0.01"
+              value={payAmount} onChange={e => setPayAmount(e.target.value)} />
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Button size="sm" variant="secondary" onClick={() => setPayAmount(payModalLoan.monthlyPayment.toFixed(2))}>
+                {t('loan.monthly')}
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => setPayAmount(payModalLoan.remainingAmount.toFixed(2))}>
+                {t('loan.payFull')}
+              </Button>
+            </div>
+            <Button onClick={handlePay} fullWidth disabled={paying || !payAmount || parseFloat(payAmount) <= 0}>
+              {paying ? t('tr.processing') : t('loan.pay')}
+            </Button>
+            <Button variant="secondary" fullWidth onClick={() => handlePayoff(payModalLoan)} disabled={paying}>
+              {t('loan.payoff')}
+            </Button>
+          </div>
+        )}
       </Modal>
 
       {/* Loan Detail Modal */}

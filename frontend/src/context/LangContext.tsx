@@ -294,6 +294,61 @@ const translations = {
   'admin.setup.passwordLabel': { ru: 'Секретный пароль', en: 'Secret password' },
   'admin.setup.passwordPlaceholder': { ru: 'Введите пароль...', en: 'Enter password...' },
   'admin.setup.enterPassword': { ru: 'Введите пароль', en: 'Enter password' },
+
+  // Chat
+  'nav.chat': { ru: 'Чат', en: 'Chat' },
+  'chat.placeholder': { ru: 'Введите сообщение...', en: 'Type a message...' },
+  'chat.send': { ru: 'Отправить', en: 'Send' },
+  'chat.noMessages': { ru: 'Сообщений пока нет', en: 'No messages yet' },
+  'chat.support': { ru: 'Чат с поддержкой', en: 'Support Chat' },
+  'chat.selectUser': { ru: 'Выберите пользователя', en: 'Select a user' },
+
+  // Loan extras
+  'loan.payFull': { ru: 'Погасить полностью', en: 'Pay in Full' },
+  'loan.payCustom': { ru: 'Произвольная сумма', en: 'Custom Amount' },
+  'loan.payoff': { ru: 'Досрочное погашение', en: 'Early Payoff' },
+  'loan.payoffConfirm': { ru: 'Подтвердить досрочное погашение?', en: 'Confirm early payoff?' },
+  'loan.payoffAmount': { ru: 'Сумма досрочного погашения', en: 'Early payoff amount' },
+  'loan.minPayment': { ru: 'Мин. платёж', en: 'Min. payment' },
+
+  // Admin extras
+  'admin.reverse': { ru: 'Отменить', en: 'Reverse' },
+  'admin.reverseConfirm': { ru: 'Отменить эту транзакцию?', en: 'Reverse this transaction?' },
+  'admin.reversed': { ru: 'Транзакция отменена', en: 'Transaction reversed' },
+  'admin.delete': { ru: 'Удалить', en: 'Delete' },
+  'admin.deleteConfirm': { ru: 'Удалить пользователя? Все данные будут удалены безвозвратно.', en: 'Delete user? All data will be permanently removed.' },
+  'admin.deleted': { ru: 'Пользователь удалён', en: 'User deleted' },
+  'admin.exportCsv': { ru: 'Экспорт CSV', en: 'Export CSV' },
+
+  // Profile extras
+  'prof.changePassword': { ru: 'Смена пароля', en: 'Change Password' },
+  'prof.currentPassword': { ru: 'Текущий пароль', en: 'Current Password' },
+  'prof.newPassword': { ru: 'Новый пароль', en: 'New Password' },
+  'prof.confirmPassword': { ru: 'Подтвердите пароль', en: 'Confirm Password' },
+  'prof.passwordChanged': { ru: 'Пароль изменён!', en: 'Password changed!' },
+  'prof.passwordMismatch': { ru: 'Пароли не совпадают', en: 'Passwords do not match' },
+  'prof.wrongPassword': { ru: 'Неверный текущий пароль', en: 'Wrong current password' },
+
+  // Account nicknames
+  'acc.nickname': { ru: 'Название счёта', en: 'Account Name' },
+  'acc.setNickname': { ru: 'Задать название', en: 'Set Nickname' },
+
+  // Transfer templates
+  'tpl.title': { ru: 'Шаблоны', en: 'Templates' },
+  'tpl.save': { ru: 'Сохранить как шаблон', en: 'Save as template' },
+  'tpl.name': { ru: 'Введите имя шаблона', en: 'Enter template name' },
+  'tpl.empty': { ru: 'Шаблонов нет', en: 'No templates' },
+  'tpl.saved': { ru: 'Шаблон сохранён!', en: 'Template saved!' },
+  'tpl.deleted': { ru: 'Шаблон удалён', en: 'Template deleted' },
+
+  // Announcements
+  'announce.title': { ru: 'Объявления', en: 'Announcements' },
+  'announce.new': { ru: 'Новое объявление', en: 'New Announcement' },
+  'announce.titleLabel': { ru: 'Заголовок', en: 'Title' },
+  'announce.messageLabel': { ru: 'Сообщение', en: 'Message' },
+  'announce.publish': { ru: 'Опубликовать', en: 'Publish' },
+  'announce.delete': { ru: 'Удалить', en: 'Delete' },
+  'announce.published': { ru: 'Объявление опубликовано!', en: 'Announcement published!' },
 } as const;
 
 type TranslationKey = keyof typeof translations;

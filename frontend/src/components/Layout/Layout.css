@@ -13,6 +13,7 @@
 .layout-main {
   flex: 1;
   padding: 32px;
+  overflow-x: hidden;
 }
 
 @media (max-width: 768px) {

@@ -68,6 +68,7 @@ export interface Account {
   balance: number;
   currency: string;
   status: string;
+  nickname?: string | null;
   createdAt: string;
 }
 
@@ -202,4 +203,43 @@ export interface ExchangeRate {
   toCurrency: string;
   rate: number;
   updatedAt: string;
+}
+
+export interface ChatMessage {
+  id: number;
+  userId: number;
+  senderRole: string;
+  senderId: number;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface ChatConversation {
+  userId: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  lastMessage: string;
+  lastMessageAt: string;
+  unreadCount: number;
+}
+
+export interface TransferTemplate {
+  id: number;
+  userId: number;
+  name: string;
+  toAccountNumber: string;
+  amount: number | null;
+  description: string | null;
+  createdAt: string;
+}
+
+export interface Announcement {
+  id: number;
+  adminId?: number;
+  title: string;
+  message: string;
+  isActive?: boolean;
+  createdAt: string;
 }

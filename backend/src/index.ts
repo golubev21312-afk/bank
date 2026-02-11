@@ -14,6 +14,8 @@ import paymentRoutes from './routes/payments';
 import exchangeRoutes from './routes/exchange';
 import stockRoutes from './routes/stocks';
 import adminRoutes from './routes/admin';
+import chatRoutes from './routes/chat';
+import templateRoutes from './routes/templates';
 
 const app = express();
 const PORT = 8080;
@@ -34,6 +36,8 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api', exchangeRoutes);
 app.use('/api/stocks', stockRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/templates', templateRoutes);
 
 app.use(errorHandler);
 

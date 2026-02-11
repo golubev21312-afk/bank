@@ -18,6 +18,12 @@ const Profile: React.FC = () => {
   const [success, setSuccess] = useState('');
   const [form, setForm] = useState({ firstName: '', lastName: '', phone: '' });
 
+  // Password change
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwSuccess, setPwSuccess] = useState('');
+  const [pwError, setPwError] = useState('');
+
   useEffect(() => {
     api
       .get<User>('/users/me')
@@ -59,6 +65,35 @@ const Profile: React.FC = () => {
     }
   };
 
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwError('');
+    setPwSuccess('');
+
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setPwError(t('prof.passwordMismatch'));
+      return;
+    }
+    if (pwForm.newPassword.length < 6) {
+      setPwError(t('field.password.min'));
+      return;
+    }
+
+    setPwSaving(true);
+    try {
+      await api.put('/users/me/password', {
+        currentPassword: pwForm.currentPassword,
+        newPassword: pwForm.newPassword,
+      });
+      setPwSuccess(t('prof.passwordChanged'));
+      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err: any) {
+      setPwError(err.response?.data?.error === 'Wrong current password' ? t('prof.wrongPassword') : (err.response?.data?.error || t('tr.error')));
+    } finally {
+      setPwSaving(false);
+    }
+  };
+
   if (loading) return <Layout title={t('nav.profile')}><Loader /></Layout>;
 
   return (
@@ -96,10 +131,45 @@ const Profile: React.FC = () => {
             <div className="profile-info-item">
               <span className="profile-info-label">{t('prof.memberSince')}</span>
               <span>
-                {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('ru-RU') : '—'}
+                {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('ru-RU') : '\u2014'}
               </span>
             </div>
           </div>
+        </div>
+
+        {/* Password Change */}
+        <div className="profile-card" style={{ marginTop: 24 }}>
+          <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 20 }}>{t('prof.changePassword')}</h3>
+
+          {pwSuccess && <div className="profile-success">{pwSuccess}</div>}
+          {pwError && <div className="transfer-error" style={{ marginBottom: 16 }}>{pwError}</div>}
+
+          <form className="profile-form" onSubmit={handlePasswordChange}>
+            <Input
+              label={t('prof.currentPassword')}
+              type="password"
+              value={pwForm.currentPassword}
+              onChange={e => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+              required
+            />
+            <Input
+              label={t('prof.newPassword')}
+              type="password"
+              value={pwForm.newPassword}
+              onChange={e => setPwForm({ ...pwForm, newPassword: e.target.value })}
+              required
+            />
+            <Input
+              label={t('prof.confirmPassword')}
+              type="password"
+              value={pwForm.confirmPassword}
+              onChange={e => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
+              required
+            />
+            <Button type="submit" fullWidth disabled={pwSaving || !pwForm.currentPassword || !pwForm.newPassword || !pwForm.confirmPassword}>
+              {pwSaving ? t('tr.processing') : t('prof.changePassword')}
+            </Button>
+          </form>
         </div>
       </div>
     </Layout>

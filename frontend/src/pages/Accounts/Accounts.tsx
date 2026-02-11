@@ -26,6 +26,8 @@ const Accounts: React.FC = () => {
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
   const [tab, setTab] = useState<'active' | 'closed'>('active');
+  const [editNickname, setEditNickname] = useState<number | null>(null);
+  const [nicknameValue, setNicknameValue] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -85,6 +87,16 @@ const Accounts: React.FC = () => {
     }
   };
 
+  const handleSaveNickname = async (accountId: number) => {
+    try {
+      await api.put(`/accounts/${accountId}/nickname`, { nickname: nicknameValue });
+      setEditNickname(null);
+      refetch();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const formatNumber = (num: string) => {
     return num.replace(/(.{4})/g, '$1 ').trim();
   };
@@ -135,6 +147,33 @@ const Accounts: React.FC = () => {
                 <div className="account-balance">
                   {acc.balance.toLocaleString('ru-RU', { minimumFractionDigits: 2 })} {acc.currency === 'RUB' ? '₽' : acc.currency === 'USD' ? '$' : acc.currency === 'EUR' ? '€' : acc.currency === 'GBP' ? '£' : acc.currency === 'CNY' ? '¥' : acc.currency}
                 </div>
+                {editNickname === acc.id ? (
+                  <div style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+                    <input
+                      className="select-field"
+                      style={{ flex: 1, padding: '4px 8px', fontSize: 13 }}
+                      value={nicknameValue}
+                      onChange={e => setNicknameValue(e.target.value)}
+                      onKeyDown={e => { if (e.key === 'Enter') handleSaveNickname(acc.id); if (e.key === 'Escape') setEditNickname(null); }}
+                      placeholder={t('acc.nickname')}
+                      autoFocus
+                      maxLength={100}
+                    />
+                    <Button size="sm" onClick={() => handleSaveNickname(acc.id)}>✓</Button>
+                    <Button size="sm" variant="secondary" onClick={() => setEditNickname(null)}>✕</Button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    {acc.nickname && <div style={{ fontWeight: 700, fontSize: 14 }}>{acc.nickname}</div>}
+                    {acc.status === 'ACTIVE' && (
+                      <button
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--text-secondary)' }}
+                        onClick={() => { setEditNickname(acc.id); setNicknameValue(acc.nickname || ''); }}
+                        title={t('acc.setNickname')}
+                      >✏️</button>
+                    )}
+                  </div>
+                )}
                 <div className="account-number">{formatNumber(acc.accountNumber)}</div>
                 {acc.accountType === 'SAVINGS' && acc.status === 'ACTIVE' && (
                   <span className="interest-rate-badge">{t('acc.interestAnnual')}</span>

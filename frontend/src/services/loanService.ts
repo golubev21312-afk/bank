@@ -17,8 +17,13 @@ export const loanService = {
     return response.data;
   },
 
-  payLoan: async (id: number): Promise<{ message: string; paid: number; remaining: number }> => {
-    const response = await api.post(`/loans/${id}/pay`);
+  payLoan: async (id: number, amount?: number): Promise<{ message: string; paid: number; remaining: number }> => {
+    const response = await api.post(`/loans/${id}/pay`, amount ? { amount } : {});
+    return response.data;
+  },
+
+  payoffLoan: async (id: number): Promise<{ message: string; paid: number; remaining: number }> => {
+    const response = await api.post(`/loans/${id}/payoff`);
     return response.data;
   },
 };

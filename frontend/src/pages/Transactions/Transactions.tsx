@@ -95,7 +95,7 @@ const Transactions: React.FC = () => {
                   <td>
                     <span className={`tx-type-badge ${tx.type}`}>{tx.type}</span>
                   </td>
-                  <td>{tx.description}</td>
+                  <td className="description-cell">{tx.description}</td>
                   <td style={{ fontFamily: 'monospace', fontSize: '12px' }}>
                     ...{tx.accountNumber.slice(-4)}
                   </td>

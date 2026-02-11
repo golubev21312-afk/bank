@@ -15,6 +15,7 @@ import Exchange from './pages/Exchange/Exchange';
 import Stocks from './pages/Stocks/Stocks';
 import Admin from './pages/Admin/Admin';
 import AdminSetup from './pages/Admin/AdminSetup';
+import Chat from './pages/Chat/Chat';
 
 function App() {
   return (
@@ -114,6 +115,14 @@ function App() {
         element={
           <PrivateRoute>
             <Admin />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/chat"
+        element={
+          <PrivateRoute>
+            <Chat />
           </PrivateRoute>
         }
       />

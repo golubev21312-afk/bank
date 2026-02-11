@@ -1,5 +1,5 @@
 import api from '../api/axios';
-import { AdminUser, AdminStats, AdminTransactionsResponse } from '../types';
+import { AdminUser, AdminStats, AdminTransactionsResponse, Announcement } from '../types';
 
 export const adminService = {
   getUsers: async (): Promise<AdminUser[]> => {
@@ -22,6 +22,11 @@ export const adminService = {
     return response.data;
   },
 
+  deleteUser: async (id: number) => {
+    const response = await api.delete(`/admin/users/${id}`);
+    return response.data;
+  },
+
   getStats: async (): Promise<AdminStats> => {
     const response = await api.get<AdminStats>('/admin/stats');
     return response.data;
@@ -31,6 +36,33 @@ export const adminService = {
     const response = await api.get<AdminTransactionsResponse>('/admin/transactions', {
       params: { page, limit, search },
     });
+    return response.data;
+  },
+
+  reverseTransaction: async (id: number) => {
+    const response = await api.post(`/admin/transactions/${id}/reverse`);
+    return response.data;
+  },
+
+  exportTransactionsUrl: (search: string = ''): string => {
+    const token = localStorage.getItem('token');
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    return `/api/admin/transactions/export?${params.toString()}`;
+  },
+
+  getAnnouncements: async (): Promise<Announcement[]> => {
+    const response = await api.get<Announcement[]>('/admin/announcements');
+    return response.data;
+  },
+
+  createAnnouncement: async (title: string, message: string): Promise<Announcement> => {
+    const response = await api.post<Announcement>('/admin/announcements', { title, message });
+    return response.data;
+  },
+
+  deleteAnnouncement: async (id: number) => {
+    const response = await api.delete(`/admin/announcements/${id}`);
     return response.data;
   },
 };

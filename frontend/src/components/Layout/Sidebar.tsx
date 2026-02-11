@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useLang } from '../../context/LangContext';
+import { chatService } from '../../services/chatService';
 import './Sidebar.css';
 
 interface SidebarProps {
@@ -13,6 +14,16 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { logout, user } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
+  const [unreadChat, setUnreadChat] = useState(0);
+
+  useEffect(() => {
+    const loadUnread = () => {
+      chatService.getUnreadCount().then(setUnreadChat).catch(() => {});
+    };
+    loadUnread();
+    const interval = setInterval(loadUnread, 15000);
+    return () => clearInterval(interval);
+  }, []);
 
   const navItems = [
     { path: '/dashboard', label: t('nav.dashboard'), icon: '📊' },
@@ -25,6 +36,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { path: '/stocks', label: t('nav.stocks'), icon: '📈' },
     { path: '/transactions', label: t('nav.transactions'), icon: '📋' },
     { path: '/cards', label: t('nav.cards'), icon: '🪪' },
+    { path: '/chat', label: t('nav.chat'), icon: '💬', badge: unreadChat },
     { path: '/profile', label: t('nav.profile'), icon: '👤' },
     ...(user?.role === 'admin'
       ? [{ path: '/admin', label: t('nav.admin'), icon: '⚙️' }]
@@ -53,6 +65,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             >
               <span className="sidebar-link-icon">{item.icon}</span>
               {item.label}
+              {'badge' in item && (item as any).badge > 0 && (
+                <span className="sidebar-badge">{(item as any).badge}</span>
+              )}
             </NavLink>
           ))}
         </nav>
